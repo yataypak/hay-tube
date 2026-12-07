@@ -356,7 +356,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         // SuperTube-only options: backup of favorites/settings and updates from the SuperTube releases
         if (activity != null) {
             item {
-                Text(stringResource(R.string.mobile_supertube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
+                Text(stringResource(R.string.mobile_haytube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
             }
             item { ListItem(modifier = Modifier.clickable { activity.checkForUpdates() }, headlineContent = { Text(stringResource(R.string.mobile_check_updates)) }, supportingContent = { Text(BuildConfig.VERSION_NAME) }, leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) }) }
             item {

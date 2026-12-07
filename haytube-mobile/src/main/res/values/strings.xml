@@ -101,7 +101,7 @@
         <item quantity="other">Data imported: %1$d favorites</item>
     </plurals>
     <string name="mobile_import_error">The file isn\'t a HayTube backup</string>
-    <string name="mobile_supertube" translatable="false">HayTube</string>
+    <string name="mobile_haytube" translatable="false">HayTube</string>
     <string name="mobile_sleep_timer">Sleep timer</string>
     <string name="mobile_sleep_off">Off</string>
     <string name="mobile_sleep_minutes">%1$d min</string>
