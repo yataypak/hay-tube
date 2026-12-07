@@ -98,7 +98,7 @@ internal fun PlayerControls(
             SpeedButton(state, presenter, engine)
             val ccId = CommonR.id.lb_control_closed_captioning
             IconButton(onClick = { presenter.onButtonClicked(ccId, state.buttonState(ccId)) }) {
-                Icon(if (state.buttonState(ccId) == PlayerUI.BUTTON_ON) Icons.Default.ClosedCaption else Icons.Outlined.ClosedCaptionOff, stringResource(R.string.mobile_subtitles), tint = Color.White)
+                Icon(if (state.buttonState(ccId) == PlayerUI.BUTTON_ON) Icons.Default.ClosedCaption else Icons.Outlined.ClosedCaptionOff, null, tint = Color.White)
             }
             val hqId = CommonR.id.lb_control_high_quality
             IconButton(onClick = { presenter.onButtonClicked(hqId, state.buttonState(hqId)) }) {
