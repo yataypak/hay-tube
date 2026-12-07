@@ -97,8 +97,10 @@ fun Modifier.playerGestures(
 
                 val forward = offset.x > size.width / 2
                 var target = (engine.positionMs + if (forward) SEEK_STEP_MS else -SEEK_STEP_MS).coerceAtLeast(0)
-                // Stay before the end: seeking past it ends the video (and may jump to the next one)
-                if (duration > 1_000) target = target.coerceAtMost(duration - 1_000)
+                // Keep a small margin before the end so seeking cannot finish the video
+                // accidentally. For clips shorter than one second, leave at least 1 ms.
+                val endLimit = if (duration > 1_000L) duration - 1_000L else (duration - 1L).coerceAtLeast(0L)
+                target = target.coerceAtMost(endLimit)
                 engine.positionMs = target
                 state.positionMs = target
                 presenter.onSeekEnd()
