@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.base
 
 import android.os.Bundle
+import android.content.Context
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -13,9 +14,17 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.components.isTelevisionDevice
  * Keeps phone/tablet themes while enabling the platform-level TV behavior only on actual TVs.
  */
 abstract class MobileActivity : MotherActivity() {
-    // The universal APK must not force touch-device behavior on Android TV.
+    // MotherActivity calls isTvUi() from attachBaseContext(), before Activity.getResources()
+    // is safe to use. Detect the form factor from the supplied base Context first.
+    private var tvUi = false
+
+    override fun attachBaseContext(newBase: Context) {
+        tvUi = isTelevisionDevice(newBase)
+        super.attachBaseContext(newBase)
+    }
+
     // MotherActivity uses this flag for TV density, fullscreen and remote-friendly window handling.
-    override fun isTvUi(): Boolean = isTelevisionDevice(this)
+    override fun isTvUi(): Boolean = tvUi
 
     override fun initTheme() {
         setTheme(themeResId)
