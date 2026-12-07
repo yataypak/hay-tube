@@ -113,7 +113,7 @@
     <string name="mobile_widget_description">輕觸一下就能看你收藏的影片</string>
     <string name="mobile_about_tagline">適用於手機和平板的無廣告 YouTube 用戶端</string>
     <string name="mobile_about_authors">作者</string>
-    <string name="mobile_about_supertube_role">HayTube：行動應用程式、介面和新功能</string>
+    <string name="mobile_about_haytube_role">HayTube：行動應用程式、介面和新功能</string>
     <string name="mobile_about_smarttube_role">SmartTube：原始應用程式和 YouTube 引擎</string>
     <string name="mobile_about_links">連結</string>
     <string name="mobile_about_source">原始碼</string>
