@@ -126,7 +126,7 @@
     <string name="mobile_widget_description">Your favorite videos, one tap away</string>
     <string name="mobile_about_tagline">Ad-free YouTube client for phones and tablets</string>
     <string name="mobile_about_authors">Authors</string>
-    <string name="mobile_about_supertube_role">HayTube: mobile app, interface and new features</string>
+    <string name="mobile_about_haytube_role">HayTube: mobile app, interface and new features</string>
     <string name="mobile_about_smarttube_role">SmartTube: original app and YouTube engine</string>
     <string name="mobile_about_links">Links</string>
     <string name="mobile_about_source">Source code</string>

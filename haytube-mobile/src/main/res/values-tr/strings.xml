@@ -114,7 +114,7 @@
     <string name="mobile_widget_description">Favori videolarınız bir dokunuş uzağınızda</string>
     <string name="mobile_about_tagline">Telefon ve tabletler için reklamsız YouTube istemcisi</string>
     <string name="mobile_about_authors">Geliştiriciler</string>
-    <string name="mobile_about_supertube_role">HayTube: mobil uygulama, arayüz ve yeni özellikler</string>
+    <string name="mobile_about_haytube_role">HayTube: mobil uygulama, arayüz ve yeni özellikler</string>
     <string name="mobile_about_smarttube_role">SmartTube: orijinal uygulama ve YouTube altyapısı</string>
     <string name="mobile_about_links">Bağlantılar</string>
     <string name="mobile_about_source">Kaynak kodu</string>

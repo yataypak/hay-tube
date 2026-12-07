@@ -2,7 +2,7 @@
 <resources>
     <color name="mobile_background">#FF0F0F0F</color>
 
-    <style name="Theme.SuperTube.Mobile" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.HayTube.Mobile" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/mobile_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

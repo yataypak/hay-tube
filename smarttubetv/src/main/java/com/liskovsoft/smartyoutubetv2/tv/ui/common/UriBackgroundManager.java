@@ -155,7 +155,7 @@ public class UriBackgroundManager {
     private Drawable getAmbient() {
         if (mAmbient == null) {
             try {
-                Bitmap bitmap = BitmapFactory.decodeResource(mActivity.getResources(), R.drawable.supertube_ambient);
+                Bitmap bitmap = BitmapFactory.decodeResource(mActivity.getResources(), R.drawable.haytube_ambient);
 
                 if (bitmap == null) {
                     return null;
