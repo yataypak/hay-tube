@@ -126,7 +126,7 @@ private fun Thumbnail(video: Video, modifier: Modifier = Modifier) {
         if (!badge.isNullOrBlank()) {
             Row(
                 Modifier
-                    .align(Alignment.BottomEnd)
+                    .align(if (video.isLive) Alignment.BottomEnd else Alignment.BottomStart)
                     .padding(6.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(if (video.isLive) YouTubeRed else Color.Black.copy(alpha = 0.78f))
@@ -143,11 +143,40 @@ private fun Thumbnail(video: Video, modifier: Modifier = Modifier) {
             }
         }
 
+        // Standard video duration, separate from category badges and watch progress.
+        val durationMs = video.getDurationMs()
+        if (!video.isLive && durationMs > 0) {
+            Text(
+                text = formatVideoDuration(durationMs),
+                color = Color.White,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.Black.copy(alpha = 0.82f))
+                    .padding(horizontal = 5.dp, vertical = 2.dp),
+            )
+        }
+
         if (video.percentWatched > 0) {
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.35f))) {
                 Box(Modifier.fillMaxWidth((video.percentWatched / 100f).coerceIn(0f, 1f)).fillMaxSize().background(YouTubeRed))
             }
         }
+    }
+}
+
+private fun formatVideoDuration(durationMs: Long): String {
+    val totalSeconds = durationMs / 1_000
+    val hours = totalSeconds / 3_600
+    val minutes = (totalSeconds % 3_600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%d:%02d".format(minutes, seconds)
     }
 }
 
