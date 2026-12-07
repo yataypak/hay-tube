@@ -372,6 +372,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true }
     }
     val subtitleOptionsMatch = settingsQuery.isBlank() || listOf("altyazı", "altyazı görünümü", "boyut", "konum").any { it.contains(settingsQuery.trim(), ignoreCase = true) || settingsQuery.trim().contains(it, ignoreCase = true) }
+    val audioOptionsMatch = settingsQuery.isBlank() || listOf("ses dili", "audio language", "ses", "dil").any { it.contains(settingsQuery.trim(), ignoreCase = true) || settingsQuery.trim().contains(it, ignoreCase = true) }
     val hayTubeOptionsMatch = remember(activity, settingsQuery) {
         val query = settingsQuery.trim()
         if (query.isBlank()) {
@@ -410,6 +411,16 @@ private fun SettingsList(items: List<SettingsItem>) {
                     headlineContent = { Text(stringResource(R.string.mobile_subtitle_appearance)) },
                     supportingContent = { Text(stringResource(R.string.mobile_subtitle_appearance_desc)) },
                     leadingContent = { Icon(Icons.Outlined.ClosedCaption, null) },
+                )
+            }
+        }
+        if (audioOptionsMatch) {
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { showSubtitleAppearance = true },
+                    headlineContent = { Text(stringResource(R.string.mobile_audio_language)) },
+                    supportingContent = { Text(stringResource(R.string.mobile_audio_language_desc)) },
+                    leadingContent = { Icon(Icons.Outlined.Language, null) },
                 )
             }
         }
@@ -476,7 +487,7 @@ private fun SettingsList(items: List<SettingsItem>) {
             item { ListItem(modifier = Modifier.clickable { activity.importData() }, headlineContent = { Text(stringResource(R.string.mobile_import)) }, leadingContent = { Icon(Icons.Outlined.FileDownload, null) }) }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         }
-        if (filteredItems.isEmpty() && !hayTubeOptionsMatch && !subtitleOptionsMatch) {
+        if (filteredItems.isEmpty() && !hayTubeOptionsMatch && !subtitleOptionsMatch && !audioOptionsMatch) {
             item {
                 Text(
                     stringResource(R.string.mobile_settings_no_results),
