@@ -173,4 +173,7 @@
     <string name="mobile_audio_sync">Ses–görüntü senkronu</string>
     <string name="mobile_audio_sync_value">Ses gecikmesi: %1$d ms</string>
     <string name="mobile_audio_sync_desc">Pozitif değer sesi geciktirir, negatif değer sesi öne alır. Değişiklik oynatıcı yeniden başlatıldığında uygulanır.</string>
+    <string name="mobile_audio_language">Ses dili</string>
+    <string name="mobile_audio_language_original">Orijinal dil</string>
+    <string name="mobile_audio_language_desc">Bulunabildiğinde bu dildeki ses parçalarını tercih et.</string>
 </resources>
