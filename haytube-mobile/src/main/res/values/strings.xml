@@ -175,4 +175,7 @@
     <string name="mobile_subtitle_size">Text size · %1$d</string>
     <string name="mobile_subtitle_position">Distance from bottom · %1$d%%</string>
     <string name="mobile_subtitle_style">Subtitle style</string>
+    <string name="mobile_audio_sync">Audio/video synchronization</string>
+    <string name="mobile_audio_sync_value">Audio delay: %1$d ms</string>
+    <string name="mobile_audio_sync_desc">Positive values delay audio; negative values advance it. Changes apply when the player restarts.</string>
 </resources>
