@@ -106,7 +106,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import android.content.pm.PackageManager
+import com.liskovsoft.smartyoutubetv2.mobile.ui.components.isTelevisionDevice
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -140,7 +140,7 @@ fun BrowseScreen(
     onShowMore: () -> Unit,
 ) {
     val context = LocalContext.current
-    val isTelevision = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    val isTelevision = isTelevisionDevice(context)
     val selected = state.selectedSection
     val primaries = state.primarySections
     val currentDestination = when {
