@@ -93,8 +93,23 @@ fun VideoCard(video: Video, actions: VideoActions, modifier: Modifier = Modifier
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val subtitle = video.getSecondTitle()?.toString()
-                if (!subtitle.isNullOrBlank()) {
+                val subtitle = video.getSecondTitle()?.toString()?.takeIf { it.isNotBlank() }
+                val author = video.getAuthor()?.trim()?.takeIf { it.isNotEmpty() }
+                // The upstream subtitle often already contains the channel name together with views/date.
+                // Show a separate channel line only when it is not already represented there.
+                val showAuthor = author != null &&
+                    (subtitle == null || !subtitle.contains(author, ignoreCase = true))
+                if (showAuthor) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = author!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (subtitle != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = subtitle,
