@@ -15,6 +15,7 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -27,13 +28,13 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
     private static final String TAG = SignInFragment.class.getSimpleName();
     private static final int CONTINUE = 2;
     private static final int OPEN_BROWSER = 3;
+    private static final int GOOGLE_SIGN_IN = 4;
     private SignInPresenter mSignInPresenter;
     private String mFullSignInUrl;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         mSignInPresenter = SignInPresenter.instance(getContext());
         mSignInPresenter.setView(this);
     }
@@ -41,7 +42,6 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-
         mSignInPresenter.onViewInitialized();
     }
 
@@ -67,7 +67,6 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
         }
 
         getGuidanceStylist().getTitleView().setText(userCode);
-
         mFullSignInUrl = fullSignInUrl != null ? fullSignInUrl : signInUrl;
 
         Glide.with(getContext())
@@ -82,7 +81,6 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
         int start = description.indexOf(signInUrl);
         int end = start + signInUrl.length();
         CharSequence coloredDescription = Utils.color(description, ContextCompat.getColor(getContext(), R.color.red), start, end);
-
         getGuidanceStylist().getDescriptionView().setText(coloredDescription);
     }
 
@@ -111,8 +109,14 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
                 .id(OPEN_BROWSER)
                 .title(getString(R.string.login_from_browser))
                 .build();
+        GuidedAction googleLogin = new GuidedAction.Builder()
+                .id(GOOGLE_SIGN_IN)
+                .title("Google ile giriş yap")
+                .description("Google hesabınla oturum aç")
+                .build();
         actions.add(login);
         actions.add(openBrowser);
+        actions.add(googleLogin);
     }
 
     @Override
@@ -123,6 +127,8 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
             if (mFullSignInUrl != null) {
                 Utils.openLinkExt(getContext(), mFullSignInUrl);
             }
+        } else if (action.getId() == GOOGLE_SIGN_IN) {
+            GoogleSignInPresenter.instance(getContext()).start();
         }
     }
 
