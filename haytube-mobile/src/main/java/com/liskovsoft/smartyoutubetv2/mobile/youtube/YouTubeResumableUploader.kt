@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.mobile.youtube
 
 import android.content.ContentResolver
+import android.database.Cursor
 import android.net.Uri
+import android.provider.OpenableColumns
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
@@ -60,9 +62,10 @@ class YouTubeResumableUploader(
             "Geçersiz gizlilik seçeneği."
         }
 
-        val total = resolver.openAssetFileDescriptor(videoUri, "r")?.use { it.length }
-            ?: throw IllegalArgumentException("Video dosyasının boyutu okunamadı.")
-        require(total > 0L) { "Video dosyası boş." }
+        val total = resolveVideoLength(videoUri)
+        require(total > 0L) {
+            "Video dosyasının gerçek boyutu okunamadı. Dosyayı cihazın yerel depolamasına kaydedip yeniden seçin."
+        }
 
         val sessionUrl = existingSessionUrl ?: createSession(total, mimeType, metadata)
         validateSessionUrl(sessionUrl)
@@ -148,6 +151,34 @@ class YouTubeResumableUploader(
             }
         }
         throw IllegalStateException("Yükleme tamamlandı ancak YouTube video kimliğini döndürmedi.")
+    }
+
+    /**
+     * Some cloud/photo document providers return UNKNOWN_LENGTH (-1) from
+     * AssetFileDescriptor. Fall back to OpenableColumns.SIZE before refusing
+     * the upload; the resumable protocol requires an exact Content-Length.
+     */
+    private fun resolveVideoLength(uri: Uri): Long {
+        val descriptorLength = try {
+            resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+        } catch (_: Exception) {
+            -1L
+        }
+        if (descriptorLength > 0L) return descriptorLength
+
+        val reportedSize = try {
+            resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val column = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (column >= 0 && !cursor.isNull(column)) cursor.getLong(column) else -1L
+                } else {
+                    -1L
+                }
+            } ?: -1L
+        } catch (_: Exception) {
+            -1L
+        }
+        return reportedSize.takeIf { it > 0L } ?: -1L
     }
 
     private fun createSession(total: Long, mimeType: String, metadata: Metadata): String {
