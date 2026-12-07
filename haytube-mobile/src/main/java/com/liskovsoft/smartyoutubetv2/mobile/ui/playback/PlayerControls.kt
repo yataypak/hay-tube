@@ -41,6 +41,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -229,33 +231,56 @@ private fun SeekBar(state: PlayerUiState, presenter: PlaybackPresenter, engine: 
 
 private val QUICK_SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
-/** Speed pill of the top bar: tap cycles 1× → 1.5× → 2×, long press opens the full speed list */
+/** Hız düğmesi: dokunarak standart hızlar arasında geçiş, basılı tutarak tüm hızları seçme. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SpeedButton(state: PlayerUiState, presenter: PlaybackPresenter, engine: PlaybackActivity) {
-    val speedId = CommonR.id.action_video_speed
     val speed = state.speed
-    val isNormal = speed == 1f
+    var expanded by remember { mutableStateOf(false) }
     val label = remember(speed) {
         java.text.NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(speed) + "×"
     }
-    Box(
-        Modifier
-            .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (isNormal) Color.Transparent else Color.White.copy(alpha = 0.2f))
-            .combinedClickable(
-                onClickLabel = stringResource(CommonR.string.video_speed),
-                onClick = {
-                    val next = QUICK_SPEEDS.getOrNull(QUICK_SPEEDS.indexOf(speed) + 1) ?: QUICK_SPEEDS.first()
-                    engine.speed = next
-                    presenter.onKeyDown(-1) // reset the auto hide timer
-                },
-                onLongClick = { presenter.onButtonLongClicked(speedId, state.buttonState(speedId)) },
-            )
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-    ) {
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    Box {
+        Box(
+            Modifier
+                .padding(horizontal = 4.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (speed == 1f) Color.Transparent else Color.White.copy(alpha = 0.2f))
+                .combinedClickable(
+                    onClickLabel = stringResource(CommonR.string.video_speed),
+                    onClick = {
+                        val quickSpeeds = listOf(1f, 1.25f, 1.5f, 1.75f, 2f)
+                        val current = quickSpeeds.indexOf(speed)
+                        val next = if (current < 0 || current == quickSpeeds.lastIndex) 1f else quickSpeeds[current + 1]
+                        engine.speed = next
+                        presenter.onKeyDown(-1)
+                    },
+                    onLongClick = { expanded = true },
+                )
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+        ) {
+            Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            QUICK_SPEEDS.forEach { option ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            java.text.NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }.format(option) + "×",
+                            fontWeight = if (option == speed) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    },
+                    onClick = {
+                        engine.speed = option
+                        expanded = false
+                        presenter.onKeyDown(-1)
+                    },
+                )
+            }
+        }
     }
 }
 
