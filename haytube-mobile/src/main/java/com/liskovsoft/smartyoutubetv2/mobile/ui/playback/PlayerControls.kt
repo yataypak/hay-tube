@@ -88,7 +88,7 @@ internal fun PlayerControls(
                 Icon(if (isFullscreen) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.KeyboardArrowDown, stringResource(R.string.mobile_back), tint = Color.White)
             }
             Text(
-                if (isFullscreen) state.title ?: "" else "",
+                state.title.orEmpty(),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
@@ -98,7 +98,7 @@ internal fun PlayerControls(
             SpeedButton(state, presenter, engine)
             val ccId = CommonR.id.lb_control_closed_captioning
             IconButton(onClick = { presenter.onButtonClicked(ccId, state.buttonState(ccId)) }) {
-                Icon(if (state.buttonState(ccId) == PlayerUI.BUTTON_ON) Icons.Default.ClosedCaption else Icons.Outlined.ClosedCaptionOff, null, tint = Color.White)
+                Icon(if (state.buttonState(ccId) == PlayerUI.BUTTON_ON) Icons.Default.ClosedCaption else Icons.Outlined.ClosedCaptionOff, stringResource(R.string.mobile_subtitles), tint = Color.White)
             }
             val hqId = CommonR.id.lb_control_high_quality
             IconButton(onClick = { presenter.onButtonClicked(hqId, state.buttonState(hqId)) }) {
