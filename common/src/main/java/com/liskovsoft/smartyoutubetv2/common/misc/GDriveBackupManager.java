@@ -38,10 +38,11 @@ public class GDriveBackupManager {
     private static final String FILES_SUBDIR = "files";
     private static final String SHARED_PREFS_SUBDIR = "shared_prefs";
     private static final String BACKUP_NAME = "backup.zip";
-    // SuperTube: new backups go to SuperTubeBackup; the restore list also shows the old SmartTubeBackup folder
-    // (SuperTube TV 1.4.x and SmartTube backups)
-    private static final String ROOT_BACKUP_DIR = "SuperTubeBackup";
-    private static final String LEGACY_ROOT_BACKUP_DIR = "SmartTubeBackup";
+    // HayTube: new backups use the HayTubeBackup folder; older backup folders remain available for restore
+    // (older HayTube TV and SmartTube backups)
+    private static final String ROOT_BACKUP_DIR = "HayTubeBackup";
+    private static final String LEGACY_ROOT_BACKUP_DIR = "SuperTubeBackup";
+    private static final String OLDER_ROOT_BACKUP_DIR = "SmartTubeBackup";
     private final GoogleSignInService mSignInService;
     private final String mRootDir;
     private final String mSharedPrefs;
