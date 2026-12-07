@@ -12,19 +12,20 @@ import androidx.core.content.FileProvider
 import com.liskovsoft.sharedutils.helpers.MessageHelpers
 import com.liskovsoft.smartyoutubetv2.mobile.BuildConfig
 import com.liskovsoft.smartyoutubetv2.mobile.R
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Updates from the SuperTube GitHub releases (the SmartTube updater is disabled in this fork).
+ * Updates from HayTube GitLab releases (the SmartTube updater is disabled in this fork).
  * Checks at most once a day on start (or on demand), shows the release notes, downloads the APK
  * and opens the Android package installer.
  */
 object UpdateChecker {
-    private const val LATEST_RELEASE = "https://api.github.com/repos/jgestal/SuperTube/releases/latest"
-    private const val PREFS = "supertube_update"
+    private const val LATEST_RELEASE = "https://gitlab.com/api/v4/projects/89992085/releases"
+    private const val PREFS = "haytube_update"
     private const val KEY_LAST_CHECK = "last_check"
     private const val DAY_MS = 24 * 60 * 60 * 1000L
     private val main by lazy { Handler(Looper.getMainLooper()) } // lazy: unit tests have no main looper
@@ -61,21 +62,25 @@ object UpdateChecker {
         }
         try {
             if (connection.responseCode != 200) return null
-            val json = JSONObject(connection.inputStream.bufferedReader().readText())
-            val assets = json.getJSONArray("assets")
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { isPhoneApk(it.getString("name")) } ?: return null
+            val releases = JSONArray(connection.inputStream.bufferedReader().readText())
+            if (releases.length() == 0) return null
+            val json = releases.getJSONObject(0)
+            val assets = json.optJSONObject("assets")?.optJSONArray("links") ?: return null
+            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { isPhoneApk(it.optString("name")) } ?: return null
+            val downloadUrl = apk.optString("direct_asset_url").takeIf { it.isNotBlank() } ?: apk.optString("url")
+            if (downloadUrl.isBlank()) return null
             return Release(
                 version = json.getString("tag_name").removePrefix("v"),
-                notes = json.optString("body").replace(Regex("[#*`>]"), "").trim(),
-                apkUrl = apk.getString("browser_download_url"),
+                notes = json.optString("description").replace(Regex("[#*>]"), "").trim(),
+                apkUrl = downloadUrl,
             )
         } finally {
             connection.disconnect()
         }
     }
 
-    /** Releases also carry the TV app (SuperTubeTV_*.apk): only the phone APK is ours */
-    internal fun isPhoneApk(name: String): Boolean = name.endsWith(".apk") && !name.startsWith("SuperTubeTV")
+    /** Only the phone APK is installed by this updater. */
+    internal fun isPhoneApk(name: String): Boolean = name.startsWith("HayTube_") && name.endsWith(".apk")
 
     /** "1.10" > "1.9", "1.0.1" > "1.0" */
     internal fun isNewer(remote: String, local: String): Boolean {
@@ -104,7 +109,7 @@ object UpdateChecker {
         Thread {
             try {
                 val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-                val file = File(dir, "SuperTube-${release.version}.apk")
+                val file = File(dir, "HayTube-${release.version}.apk")
                 val connection = URL(release.apkUrl).openConnection() as HttpURLConnection
                 connection.instanceFollowRedirects = true
                 connection.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
@@ -117,7 +122,7 @@ object UpdateChecker {
     }
 
     private fun install(activity: Activity, file: File) {
-        // Android 8+: the user must allow SuperTube to install apps once
+        // Android 8+: the user must allow HayTube to install apps once
         if (!activity.packageManager.canRequestPackageInstalls()) {
             MessageHelpers.showLongMessage(activity, activity.getString(R.string.mobile_update_permission))
             activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
