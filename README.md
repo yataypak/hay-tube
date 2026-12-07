@@ -1,5 +1,7 @@
 # HayTube
 
+![HayTube logosu](haytube-mobile/src/main/res/drawable-nodpi/haytube_logo.webp)
+
 **HayTube**, Android telefon, tablet ve Android TV için geliştirilen yerel, özelleştirilebilir video deneyimidir. Telefon/tablet ve TV için ayrı arayüzler kullanır; tarayıcı veya WebView kabuğu değildir.
 
 ## HayTube deneyimi
