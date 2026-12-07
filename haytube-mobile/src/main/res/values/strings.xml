@@ -178,4 +178,7 @@
     <string name="mobile_audio_sync">Audio/video synchronization</string>
     <string name="mobile_audio_sync_value">Audio delay: %1$d ms</string>
     <string name="mobile_audio_sync_desc">Positive values delay audio; negative values advance it. Changes apply when the player restarts.</string>
+    <string name="mobile_audio_language">Audio language</string>
+    <string name="mobile_audio_language_original">Original language</string>
+    <string name="mobile_audio_language_desc">Prefer audio tracks in this language when available.</string>
 </resources>
