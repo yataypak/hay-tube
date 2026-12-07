@@ -115,7 +115,8 @@ fun FeedView(
                 val video = row.items[index]
                 if (revision >= 0) FeedItem(video, row.isShorts, effective, actions)
                 // Only the last group grows while scrolling down (vertical layouts show the other ones as they are)
-                if (row === lastRow && index == row.items.size - 4) {
+                // Small feeds must still request the next page; a negative index can never match.
+                if (row === lastRow && index == maxOf(0, row.items.size - 4)) {
                     LaunchedEffect(row.items.size) { row.lastVideo?.let(actions.onScrollEnd) }
                 }
             }
