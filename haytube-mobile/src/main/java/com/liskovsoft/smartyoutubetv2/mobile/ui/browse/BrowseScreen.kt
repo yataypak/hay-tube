@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.liskovsoft.smartyoutubetv2.mobile.ui.components.LimitFontScale
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -213,7 +214,16 @@ fun BrowseScreen(
                             }
                             // Long section names ("Grupos de canales") shrink instead of being cut
                             val titleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                            FitText(title, style = titleStyle, maxFontSize = titleStyle.fontSize, minFontSize = 15.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (!state.isMoreListShown && !inSecondarySection) {
+                                    Image(
+                                        painter = painterResource(R.drawable.haytube_logo),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(30.dp),
+                                    )
+                                }
+                                FitText(title, style = titleStyle, maxFontSize = titleStyle.fontSize, minFontSize = 15.sp)
+                            }
                         },
                         actions = {
                             if (state.isMoreListShown) {
