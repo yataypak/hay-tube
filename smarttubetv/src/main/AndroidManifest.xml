@@ -129,7 +129,7 @@
 
         <!-- Alt app launcher icon -->
         <activity-alias android:label="@string/app_name"
-                        android:icon="@mipmap/app_icon_alt"
+                        android:icon="@drawable/haytube_logo"
                         android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivityAlt"
                         android:exported="true"
                         android:enabled="false"
