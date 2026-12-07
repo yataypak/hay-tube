@@ -131,7 +131,7 @@ private fun LazyGridItemSpanScope.spanOf(video: Video, rowIsShorts: Boolean, lay
         video.isShorts || rowIsShorts || video.isChannel -> GridItemSpan(1)
         layout == FeedLayout.GRID -> GridItemSpan(1)
         // Cards per row so that rows are always full: LIST cards need ~2 base cells, COMPACT ones ~3
-        layout == FeedLayout.COMPACT -> GridItemSpan(max / maxOf(1, max / 3))
+        layout == FeedLayout.COMPACT -> GridItemSpan(minOf(max, 3))
         else -> GridItemSpan(max / maxOf(1, max / 2))
     }
 }
