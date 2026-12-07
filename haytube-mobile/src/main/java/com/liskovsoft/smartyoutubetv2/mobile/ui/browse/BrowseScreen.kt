@@ -512,6 +512,7 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
     var subtitlePosition by remember { mutableStateOf(playerData.subtitlePosition.coerceIn(0f, 0.3f)) }
     val styles = playerData.subtitleStyles
     var selectedStyle by remember { mutableStateOf(playerData.subtitleStyle) }
+    var audioDelayMs by remember { mutableStateOf(playerData.getAudioDelayMs().toFloat().coerceIn(-5000f, 5000f)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -532,6 +533,20 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
                     onValueChangeFinished = { playerData.setSubtitlePosition(subtitlePosition) },
                     valueRange = 0f..0.3f,
                 )
+                Text(stringResource(R.string.mobile_audio_sync), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.mobile_audio_sync_value, audioDelayMs.toInt()), style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = audioDelayMs,
+                    onValueChange = { audioDelayMs = it },
+                    onValueChangeFinished = {
+                        val delay = audioDelayMs.toInt()
+                        playerData.setAudioDelayMs(delay)
+                        playerData.setAudioDelayEnabled(delay != 0)
+                    },
+                    valueRange = -5000f..5000f,
+                    steps = 99,
+                )
+                Text(stringResource(R.string.mobile_audio_sync_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.mobile_subtitle_style), style = MaterialTheme.typography.titleSmall)
                 styles.forEach { style ->
                     TextButton(
