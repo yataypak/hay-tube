@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.components
 
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -25,4 +27,11 @@ fun adaptiveVideoCardMinWidth(): Dp {
         widthClass == WindowWidthSizeClass.MEDIUM -> 184.dp
         else -> 160.dp
     }
+}
+
+/** Identifies Android TV reliably without treating large tablets as televisions. */
+fun isTelevisionDevice(context: Context): Boolean {
+    val uiMode = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
+    return uiMode == Configuration.UI_MODE_TYPE_TELEVISION ||
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
 }
