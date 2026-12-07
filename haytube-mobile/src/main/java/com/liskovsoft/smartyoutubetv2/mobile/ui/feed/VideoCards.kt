@@ -93,7 +93,7 @@ fun VideoCard(video: Video, actions: VideoActions, modifier: Modifier = Modifier
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val subtitle = video.getSecondTitle()?.toString()?.takeIf { it.isNotBlank() }
+                val subtitle = video.getSecondTitleFull()?.toString()?.takeIf { it.isNotBlank() }
                 val author = video.getAuthor()?.trim()?.takeIf { it.isNotEmpty() }
                 // The upstream subtitle often already contains the channel name together with views/date.
                 // Show a separate channel line only when it is not already represented there.
@@ -221,7 +221,7 @@ fun ShortsCard(video: Video, actions: VideoActions, modifier: Modifier = Modifie
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val metadata = video.getSecondTitle()?.toString()?.takeIf { it.isNotBlank() }
+                val metadata = video.getSecondTitleFull()?.toString()?.takeIf { it.isNotBlank() }
                 // getAuthor() may fall back to secondTitle; avoid rendering the same text twice.
                 val author = video.getAuthor()?.takeIf {
                     it.isNotBlank() && !it.equals(metadata, ignoreCase = true)
