@@ -106,6 +106,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import android.content.pm.PackageManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -139,6 +140,7 @@ fun BrowseScreen(
     onShowMore: () -> Unit,
 ) {
     val context = LocalContext.current
+    val isTelevision = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
     val selected = state.selectedSection
     val primaries = state.primarySections
     val currentDestination = when {
@@ -172,7 +174,7 @@ fun BrowseScreen(
 
     // Rail when the height is compact (phone in landscape) or the width isn't (tablets, foldables). Bar otherwise.
     val sizeClass = currentWindowAdaptiveInfo().windowSizeClass
-    val navigationType = if (sizeClass.windowHeightSizeClass == WindowHeightSizeClass.COMPACT || sizeClass.windowWidthSizeClass != WindowWidthSizeClass.COMPACT) {
+    val navigationType = if (isTelevision || sizeClass.windowHeightSizeClass == WindowHeightSizeClass.COMPACT || sizeClass.windowWidthSizeClass != WindowWidthSizeClass.COMPACT) {
         NavigationSuiteType.NavigationRail
     } else {
         NavigationSuiteType.NavigationBar
