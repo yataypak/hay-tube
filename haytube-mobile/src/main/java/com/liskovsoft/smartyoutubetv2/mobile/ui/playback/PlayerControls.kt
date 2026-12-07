@@ -176,7 +176,11 @@ internal fun PlayerControls(
                     )
                 }
             }
-            SeekBar(state, presenter, engine)
+            // Live yayınlarda veya süre bilgisi henüz gelmemiş videolarda sahte 0–1 ms
+            // kaydırma çubuğu gösterme. Süre mevcutsa DVR/kayıt akışı için arama korunur.
+            if (state.durationMs > 0L) {
+                SeekBar(state, presenter, engine)
+            }
         }
     }
 }
@@ -184,7 +188,7 @@ internal fun PlayerControls(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SeekBar(state: PlayerUiState, presenter: PlaybackPresenter, engine: PlaybackActivity) {
-    val duration = state.durationMs.coerceAtLeast(1)
+    val duration = state.durationMs
     var dragValue by remember { mutableStateOf<Float?>(null) }
     val value = dragValue ?: (state.positionMs.toFloat() / duration).coerceIn(0f, 1f)
 
