@@ -2,13 +2,13 @@
 # End-to-end test of the player fullscreen and rotation on an Android emulator: the accelerometer is simulated with
 # `adb emu sensor`, the real screen rotation is read from the window manager.
 #
-#   supertube/tools/rotation_e2e.sh path/to/SuperTube.apk [emulator-serial]
+#   haytube-mobile/tools/rotation_e2e.sh path/to/HayTube.apk [emulator-serial]
 #
 # Requires a running emulator with Google APIs and network (it plays a Creative Commons video).
 # Restores the auto-rotate setting at the end. Exit code: number of failed checks.
 set -u
 
-APK=${1:?usage: rotation_e2e.sh path/to/SuperTube.apk [emulator-serial]}
+APK=${1:?usage: rotation_e2e.sh path/to/HayTube.apk [emulator-serial]}
 export ANDROID_SERIAL=${2:-emulator-5554}
 ADB="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
 VIDEO="https://www.youtube.com/watch?v=WhWc3b3KhnY" # Spring, Blender Studio (CC BY)

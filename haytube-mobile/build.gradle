@@ -10,7 +10,7 @@ apply plugin: 'kotlin-android'
 def composeBomVersion = '2024.09.03'
 def composeCompilerVersion = '1.5.14' // matches Kotlin 1.9.24
 
-def keystorePropertiesFile = file("keystore.properties") // supertube/keystore.properties (not in git)
+def keystorePropertiesFile = file("keystore.properties") // haytube-mobile/keystore.properties (not in git)
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
