@@ -31,7 +31,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedContainer
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedState
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.VideoActions
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.VideoGrid
-import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.SuperTubeTheme
+import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.HayTubeTheme
 
 /** Grid of videos of a channel or playlist */
 class ChannelUploadsActivity : ScreenActivity(), ChannelUploadsView {
@@ -45,7 +45,7 @@ class ChannelUploadsActivity : ScreenActivity(), ChannelUploadsView {
         presenter.setView(this)
 
         setContent {
-            SuperTubeTheme {
+            HayTubeTheme {
                 val actions = VideoActions(
                     onClick = { presenter.onVideoItemSelected(it); presenter.onVideoItemClicked(it) },
                     onLongClick = { presenter.onVideoItemSelected(it); presenter.onVideoItemLongClicked(it) },

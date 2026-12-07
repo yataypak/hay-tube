@@ -26,7 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.ScreenActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedState
-import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.SuperTubeTheme
+import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.HayTubeTheme
 
 /** Settings that only make sense on a TV (being casted to, display refresh rate switching) */
 private val TV_ONLY_SETTINGS = setOf(
@@ -92,7 +92,7 @@ class BrowseActivity : ScreenActivity(), BrowseView {
     // Plain request codes: the androidx.fragment version used by the project rejects the codes of registerForActivityResult
     fun exportData() = startActivityForResult(
         Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "supertube-backup.json"),
+            .putExtra(Intent.EXTRA_TITLE, "haytube-backup.json"),
         REQUEST_EXPORT,
     )
 
@@ -102,7 +102,7 @@ class BrowseActivity : ScreenActivity(), BrowseView {
         REQUEST_IMPORT,
     )
 
-    /** Channel groups: SuperTube/GrayJay JSON or a SmartTube / SuperTube TV backup zip */
+    /** Channel groups: HayTube/GrayJay JSON or a SmartTube / legacy HayTube TV backup zip */
     fun importChannelGroups() = startActivityForResult(
         Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "application/zip", "application/x-zip-compressed", "application/octet-stream", "text/plain")),
@@ -111,7 +111,7 @@ class BrowseActivity : ScreenActivity(), BrowseView {
 
     fun exportChannelGroups() = startActivityForResult(
         Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "supertube-channel-groups.json"),
+            .putExtra(Intent.EXTRA_TITLE, "haytube-channel-groups.json"),
         REQUEST_EXPORT_GROUPS,
     )
 
@@ -154,7 +154,7 @@ class BrowseActivity : ScreenActivity(), BrowseView {
         )
 
         setContent {
-            SuperTubeTheme {
+            HayTubeTheme {
                 BrowseScreen(
                     state = state,
                     presenter = presenter,

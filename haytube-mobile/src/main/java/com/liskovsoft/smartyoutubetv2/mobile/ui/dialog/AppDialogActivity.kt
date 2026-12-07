@@ -11,7 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
-import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.SuperTubeTheme
+import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.HayTubeTheme
 
 /** One screen of the dialog back stack: either a list of categories or a single opened category */
 class DialogPage(
@@ -51,7 +51,7 @@ class AppDialogActivity : MobileActivity(), AppDialogView {
         presenter.setView(this)
 
         setContent {
-            SuperTubeTheme {
+            HayTubeTheme {
                 AppDialogScreen(
                     state = state,
                     onOpenCategory = { page, category -> state.pages.add(DialogPage(page.categories, category.title, category)) },

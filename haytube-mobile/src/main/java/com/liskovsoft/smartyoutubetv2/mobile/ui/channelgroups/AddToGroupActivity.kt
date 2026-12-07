@@ -8,7 +8,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.channelgroups.GroupChannel
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
-import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.SuperTubeTheme
+import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.HayTubeTheme
 
 /** Transparent screen with the "Add to group" sheet, opened from the long press menu of a video or a channel */
 class AddToGroupActivity : MobileActivity() {
@@ -19,7 +19,7 @@ class AddToGroupActivity : MobileActivity() {
         val channelId = intent.getStringExtra(EXTRA_CHANNEL_ID) ?: return finish()
         val channel = GroupChannel(channelId, intent.getStringExtra(EXTRA_TITLE), intent.getStringExtra(EXTRA_ICON))
         setContent {
-            SuperTubeTheme {
+            HayTubeTheme {
                 AddToGroupSheet(channel) { finish() }
             }
         }
