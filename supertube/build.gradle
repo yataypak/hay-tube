@@ -3,7 +3,7 @@ apply from: gradle.ext.sharedModulesConstants
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
-// SuperTube: phone/tablet fork of SmartTube (https://github.com/yuliskov/SmartTube, MIT).
+// HayTube: phone/tablet application of SmartTube (https://github.com/yuliskov/SmartTube, MIT).
 // Reuses all the business logic from the 'common' module (presenters, player engine, settings)
 // and replaces the Leanback (D-pad) UI with a touch-first Jetpack Compose + Material 3 UI.
 
@@ -32,11 +32,11 @@ android {
     buildToolsVersion project.properties.buildToolsVersion
 
     defaultConfig {
-        applicationId "es.gestal.supertube"
+        applicationId "com.haytube.app"
         minSdkVersion 26
         targetSdkVersion project.properties.compileSdkVersion
-        versionCode 17
-        versionName "1.5.5"
+        versionCode 1
+        versionName "1.0.0"
         multiDexEnabled = true
         vectorDrawables.useSupportLibrary = true
 
@@ -107,7 +107,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            output.outputFileName = new File(sprintf("SuperTube_%s_%s.apk", [variant.versionName, variant.buildType.name]))
+            output.outputFileName = new File(sprintf("HayTube_%s_%s.apk", [variant.versionName, variant.buildType.name]))
         }
     }
 }

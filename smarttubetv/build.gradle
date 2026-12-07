@@ -22,7 +22,7 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
-// SuperTube: no Firebase/Crashlytics (the original google-services.json sent the crash reports to the SmartTube project)
+// HayTube: no Firebase/Crashlytics (the original google-services.json sent the crash reports to the SmartTube project)
 
 android {
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
@@ -38,11 +38,11 @@ android {
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
-        applicationId "es.gestal.supertube.tv"
+        applicationId "com.haytube.tv"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2466
-        versionName "1.5.5"
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
@@ -107,7 +107,7 @@ android {
     // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            def project = "SuperTubeTV"
+            def project = "HayTubeTV"
             def flavor = variant.productFlavors[-1].name.substring(2) // remove st prefix
             def buildType = variant.buildType.name.take(1)
             def version = variant.versionName
@@ -144,7 +144,7 @@ android {
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
     productFlavors {
         stbeta {
-            applicationId "es.gestal.supertube.tv.beta"
+            applicationId "com.haytube.tv.beta"
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {
@@ -152,7 +152,7 @@ android {
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {
-            applicationId "es.gestal.supertube.tv.fdroid"
+            applicationId "com.haytube.tv.fdroid"
             minSdkVersion 21
             targetSdkVersion project.properties.compileSdkVersion
 
