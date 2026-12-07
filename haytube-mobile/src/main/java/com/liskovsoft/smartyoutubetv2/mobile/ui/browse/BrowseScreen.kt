@@ -126,6 +126,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedContainer
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.VideoActions
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.VideoGrid
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.VideoShelves
+import com.liskovsoft.smartyoutubetv2.mobile.youtube.YouTubeUploadDialog
 
 private const val MORE_DESTINATION = Int.MIN_VALUE
 
@@ -149,6 +150,7 @@ fun BrowseScreen(
     val inSecondarySection = !state.isMoreListShown && selected != null && !state.isPrimary(selected.id)
     val prefs = MobilePrefs.instance(context)
     var isReordering by rememberSaveable { mutableStateOf(false) }
+    var showYouTubeUpload by rememberSaveable { mutableStateOf(false) }
     // Re-tap on the current tab: scroll to top (or refresh when already at the top)
     var retaps by remember { mutableIntStateOf(0) }
     val scrollToTop = ScrollToTopRequest(retaps) { presenter.refresh() }
@@ -245,6 +247,9 @@ fun BrowseScreen(
                             IconButton(onClick = { SearchPresenter.instance(context).startSearch(null) }) {
                                 Icon(Icons.Outlined.Search, contentDescription = stringResource(com.liskovsoft.smartyoutubetv2.common.R.string.action_search))
                             }
+                            IconButton(onClick = { showYouTubeUpload = true }) {
+                                Icon(Icons.Outlined.FileUpload, contentDescription = "YouTube'a video yükle")
+                            }
                             IconButton(onClick = { AccountSettingsPresenter.instance(context).show() }) {
                                 Icon(Icons.Outlined.AccountCircle, contentDescription = null)
                             }
@@ -278,6 +283,10 @@ fun BrowseScreen(
                 }
             }
         }
+    }
+
+    if (showYouTubeUpload) {
+        YouTubeUploadDialog(onDismiss = { showYouTubeUpload = false })
     }
 }
 
