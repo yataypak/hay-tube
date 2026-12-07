@@ -1,5 +1,5 @@
 <resources>
     <string name="search_label">HayTube</string>
     <string name="settings_description">HayTube Videos</string>
-    <string translatable="false" name="search_authority">es.gestal.supertube.tv.beta</string>
+    <string translatable="false" name="search_authority">com.haytube.tv.beta</string>
 </resources>
