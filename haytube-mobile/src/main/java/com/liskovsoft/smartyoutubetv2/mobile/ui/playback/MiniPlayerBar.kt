@@ -47,7 +47,15 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.components.RemoteImage
 import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.YouTubeRed
 import kotlinx.coroutines.delay
 
-private data class MiniState(val title: String, val author: String?, val thumbnail: String?, val playing: Boolean, val progress: Float)
+private data class MiniState(
+    val title: String,
+    val author: String?,
+    val thumbnail: String?,
+    val playing: Boolean,
+    val progress: Float,
+    val positionMs: Long,
+    val durationMs: Long,
+)
 
 /**
  * Collapsed player shown while browsing: the player keeps running in its own task (engine blocked),
@@ -71,6 +79,8 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                     thumbnail = video.getCardImageUrl() ?: video.videoId?.let(Downloads::thumbnailOf),
                     playing = view.isPlaying,
                     progress = if (duration > 0) (view.positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f,
+                    positionMs = view.positionMs.coerceAtLeast(0L),
+                    durationMs = duration.coerceAtLeast(0L),
                 )
             } else {
                 null
@@ -100,13 +110,24 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                         if (!state.author.isNullOrBlank()) {
                             Text(state.author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        if (state.durationMs > 0L) {
+                            Text(
+                                "${formatMiniTime(state.positionMs)} / ${formatMiniTime(state.durationMs)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
                     }
                     IconButton(onClick = {
                         val presenter = PlaybackPresenter.instance(context)
                         val view = presenter.view ?: return@IconButton
-                        if (view.isPlaying) presenter.onPauseClicked() else presenter.onPlayClicked()
-                        view.playWhenReady = !view.isPlaying
-                        mini = state.copy(playing = !state.playing)
+                        val shouldPlay = !view.isPlaying
+                        if (shouldPlay) presenter.onPlayClicked() else presenter.onPauseClicked()
+                        // Presenter çağrısından sonra isPlaying anlık olarak güncellenmeyebilir;
+                        // hedef durumu doğrudan ata, böylece düğme ters yönde çalışmaz.
+                        view.playWhenReady = shouldPlay
+                        mini = state.copy(playing = shouldPlay)
                     }) {
                         Icon(
                             if (state.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -122,5 +143,18 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+
+private fun formatMiniTime(ms: Long): String {
+    val totalSeconds = ms / 1_000L
+    val hours = totalSeconds / 3_600L
+    val minutes = (totalSeconds % 3_600L) / 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%d:%02d".format(minutes, seconds)
     }
 }
