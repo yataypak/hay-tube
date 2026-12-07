@@ -291,7 +291,9 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     /** Skips backwards 10 seconds. */
     public void rewind() {
-        if (isSeekBlocked()) {
+        // Unknown/zero duration is common for live streams; seeking to zero would
+        // unexpectedly restart or disrupt the stream instead of rewinding it.
+        if (isSeekBlocked() || getDuration() <= 0) {
             return;
         }
 
@@ -302,11 +304,14 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     /** Skips forward 10 seconds. */
     public void fastForward() {
-        if (!isSeekBlocked() && getDuration() > -1) {
-            long newPosition = getCurrentPosition() + TEN_SECONDS;
-            newPosition = Math.min(newPosition, getDuration());
-            getPlayerAdapter().seekTo(newPosition);
+        long duration = getDuration();
+        if (isSeekBlocked() || duration <= 0) {
+            return;
         }
+
+        long newPosition = getCurrentPosition() + TEN_SECONDS;
+        newPosition = Math.min(newPosition, duration);
+        getPlayerAdapter().seekTo(newPosition);
     }
 
     public int getButtonState(int buttonId) {
