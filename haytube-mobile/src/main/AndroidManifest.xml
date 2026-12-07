@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phone/tablet app: the optional leanback feature only keeps it installable on TV boxes (no TV launcher) -->
+<!-- Universal HayTube entry: visible in phone/tablet launchers and Android TV launchers. TV-specific focus and layout adaptation is handled in the app UI. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools"
           tools:ignore="MissingLeanbackLauncher">
