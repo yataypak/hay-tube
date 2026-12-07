@@ -101,6 +101,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -116,6 +117,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
@@ -140,6 +142,16 @@ fun BrowseScreen(
     onShowMore: () -> Unit,
 ) {
     val context = LocalContext.current
+    val accountManager = remember { MediaServiceManager.instance() }
+    var isSignedIn by remember { mutableStateOf(accountManager.isSignedIn()) }
+    DisposableEffect(accountManager) {
+        val accountListener = MediaServiceManager.AccountChangeListener {
+            isSignedIn = accountManager.isSignedIn()
+        }
+        accountManager.addAccountListener(accountListener)
+        isSignedIn = accountManager.isSignedIn()
+        onDispose { accountManager.removeAccountListener(accountListener) }
+    }
     val isTelevision = isTelevisionDevice(context)
     val selected = state.selectedSection
     val primaries = state.primarySections
@@ -249,8 +261,10 @@ fun BrowseScreen(
                             IconButton(onClick = { SearchPresenter.instance(context).startSearch(null) }) {
                                 Icon(Icons.Outlined.Search, contentDescription = stringResource(com.liskovsoft.smartyoutubetv2.common.R.string.action_search))
                             }
-                            IconButton(onClick = { showYouTubeUpload = true }) {
-                                Icon(Icons.Outlined.FileUpload, contentDescription = "YouTube'a video yükle")
+                            if (isSignedIn) {
+                                IconButton(onClick = { showYouTubeUpload = true }) {
+                                    Icon(Icons.Outlined.FileUpload, contentDescription = "YouTube'a video yükle")
+                                }
                             }
                             IconButton(onClick = { AccountSettingsPresenter.instance(context).show() }) {
                                 Icon(Icons.Outlined.AccountCircle, contentDescription = null)
@@ -287,7 +301,7 @@ fun BrowseScreen(
         }
     }
 
-    if (showYouTubeUpload) {
+    if (showYouTubeUpload && isSignedIn) {
         YouTubeUploadDialog(onDismiss = { showYouTubeUpload = false })
     }
 }

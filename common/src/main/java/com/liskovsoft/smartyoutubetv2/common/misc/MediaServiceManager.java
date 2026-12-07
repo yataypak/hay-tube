@@ -296,6 +296,11 @@ public class MediaServiceManager implements OnAccountChange {
         onAccountList.onAccountList(mSignInService.getAccounts());
     }
 
+    /** Returns whether a YouTube account is currently authenticated in the media service. */
+    public boolean isSignedIn() {
+        return mSignInService.isSigned();
+    }
+
     public void authCheck(Runnable onSuccess, Runnable onError) {
         if (onSuccess == null && onError == null) {
             return;

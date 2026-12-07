@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -144,7 +145,11 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.dialog_add_account), option -> YTSignInPresenter.instance(getContext()).start()));
+                "Google ile giriş yap", option -> GoogleSignInPresenter.instance(getContext()).start(
+                        () -> BrowsePresenter.instance(getContext()).refresh(false))));
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(
+                "YouTube cihaz koduyla giriş", option -> YTSignInPresenter.instance(getContext()).start()));
     }
 
     private void appendSelectAccountOnBoot(AppDialogPresenter settingsPresenter) {
