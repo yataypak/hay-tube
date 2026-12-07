@@ -36,8 +36,8 @@ desarrollador no recibe nada:
   segmentos patrocinados y los títulos y miniaturas de la comunidad, si estas funciones están activas.
 - **Return YouTube Dislike** (`returnyoutubedislikeapi.com`): el identificador del vídeo, para
   mostrar el recuento de «me gusta» y «no me gusta» en el reproductor (se puede desactivar en sus ajustes).
-- **GitHub**: la comprobación y descarga de actualizaciones, y un archivo de configuración que usa el
-  motor de vídeo. [Declaración de privacidad de GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- **GitLab**: la comprobación y descarga de actualizaciones, y un archivo de configuración que usa el
+  motor de vídeo. [Declaración de privacidad de GitLab](https://about.gitlab.com/privacy/).
 - **Imágenes de algunos menús**: en Android TV los enlaces se muestran como códigos QR generados por
   `api.qrserver.com` (recibe el enlace), y las banderas de países pueden cargarse de `flagcdn.com`.
 
