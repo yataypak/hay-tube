@@ -89,6 +89,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -361,10 +362,24 @@ private fun ChannelsStrip(content: SectionContent, presenter: BrowsePresenter) {
 private fun SettingsList(items: List<SettingsItem>) {
     val activity = LocalContext.current as? BrowseActivity
     var showAbout by remember { mutableStateOf(false) }
+    var settingsQuery by rememberSaveable { mutableStateOf("") }
+    val filteredItems = remember(items, settingsQuery) {
+        if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true }
+    }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+        item {
+            OutlinedTextField(
+                value = settingsQuery,
+                onValueChange = { settingsQuery = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                singleLine = true,
+                label = { Text(stringResource(R.string.mobile_settings_search)) },
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            )
+        }
         // HayTube-only options: backup of favorites/settings and updates from the HayTube releases
-        if (activity != null) {
+        if (activity != null && settingsQuery.isBlank()) {
             item {
                 Text(stringResource(R.string.mobile_haytube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
             }
@@ -426,8 +441,18 @@ private fun SettingsList(items: List<SettingsItem>) {
             item { ListItem(modifier = Modifier.clickable { activity.importData() }, headlineContent = { Text(stringResource(R.string.mobile_import)) }, leadingContent = { Icon(Icons.Outlined.FileDownload, null) }) }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         }
-        items(items.size) { index ->
-            val item = items[index]
+        if (filteredItems.isEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.mobile_settings_no_results),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+        items(filteredItems.size) { index ->
+            val item = filteredItems[index]
             ListItem(
                 // SmartTube's About dialog is empty in this fork (its updater is disabled): show the HayTube one
                 modifier = Modifier.combinedClickableCompat { if (item.imageResId == CommonR.drawable.settings_about) showAbout = true else item.onClick?.run() },

@@ -4,6 +4,8 @@
     <!-- Overrides the name used by the shared modules (about dialog, notifications) -->
     <string name="app_name" translatable="false" tools:ignore="UnusedResources">HayTube</string>
     <string name="mobile_more">More</string>
+    <string name="mobile_settings_search">Search settings</string>
+    <string name="mobile_settings_no_results">No settings match your search</string>
     <string name="mobile_more_options">More options</string>
     <string name="mobile_search_hint">Search YouTube</string>
     <string name="mobile_nothing_here">Nothing here yet</string>

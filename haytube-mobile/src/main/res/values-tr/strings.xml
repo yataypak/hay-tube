@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mobile_more">Daha fazla</string>
+    <string name="mobile_settings_search">Ayarlarda ara</string>
+    <string name="mobile_settings_no_results">Aramanızla eşleşen ayar bulunamadı</string>
     <string name="mobile_more_options">Diğer seçenekler</string>
     <string name="mobile_search_hint">YouTube\'da ara</string>
     <string name="mobile_nothing_here">Burada henüz bir şey yok</string>
