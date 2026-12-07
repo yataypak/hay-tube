@@ -11,7 +11,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * In Android Auto the previous/next buttons stayed greyed out: the car only hands its buttons to the media apps it
- * knows, and SuperTube didn't say it was one. It must declare a media browser service and the "media" use, and that
+ * knows, and HayTube didn't say it was one. It must declare a media browser service and the "media" use, and that
  * service must hand the car the session the player plugs into.
  */
 class CarMediaTest {
@@ -24,7 +24,7 @@ class CarMediaTest {
         val descriptor = manifestApplication().children("meta-data")
             .firstOrNull { it.android("name") == "com.google.android.gms.car.application" }
 
-        assertNotNull("Android Auto doesn't know SuperTube is a media app", descriptor)
+        assertNotNull("Android Auto doesn't know HayTube is a media app", descriptor)
         assertEquals("@xml/automotive_app_desc", descriptor!!.android("resource"))
 
         val uses = parse(moduleFile("src/main/res/xml/automotive_app_desc.xml")).documentElement.children("uses")
@@ -125,7 +125,7 @@ class CarMediaTest {
         parse(moduleFile("src/main/AndroidManifest.xml")).documentElement.children("application").single()
 
     /** Unit tests run from the module folder; also from the project folder */
-    private fun moduleFile(path: String): File = File(path).takeIf { it.exists() } ?: File("supertube", path)
+    private fun moduleFile(path: String): File = File(path).takeIf { it.exists() } ?: File("haytube-mobile", path)
 
     private fun parse(file: File) = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         .newDocumentBuilder().parse(file)

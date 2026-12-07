@@ -22,7 +22,7 @@ buildscript {
         // Newer D8/R8 than the AGP 7.4 bundled one: dexes the Kotlin 1.9 / Compose libraries of the mobile app
         classpath 'com.android.tools:r8:8.2.47'
         classpath 'com.android.tools.build:gradle:7.4.2'
-        // Kotlin 1.9 is required by the Compose compiler used in the mobile app (supertube)
+        // Kotlin 1.9 is required by the Compose compiler used in the mobile app (haytube-mobile)
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'
 
         // NOTE: Do not place your application dependencies here; they belong
@@ -48,9 +48,9 @@ allprojects {
         // Force Android 4 compatible okHttp version
         resolutionStrategy.force 'com.squareup.okhttp3:okhttp:' + okhttpVersion
         // NOTE: some modules declare coroutines with the kotlin version. Force a valid one.
-        resolutionStrategy.force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + (project.name == 'supertube' ? '1.8.1' : kotlinxVersion)
+        resolutionStrategy.force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + (project.name == 'haytube-mobile' ? '1.8.1' : kotlinxVersion)
         // The mobile app (minSdk 23, Jetpack Compose) doesn't need the Android 4 compatible downgrades below
-        if (project.name != 'supertube') {
+        if (project.name != 'haytube-mobile') {
             // Downgrade kotlin version for WorkManager
             resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:' + kotlinVersion
             resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:' + kotlinVersion
@@ -59,7 +59,7 @@ allprojects {
             resolutionStrategy.force 'androidx.core:core:' + coreXVersion
             resolutionStrategy.force 'androidx.annotation:annotation:' + annotationXVersion
         }
-        if (project.name == 'supertube') {
+        if (project.name == 'haytube-mobile') {
             // Android 15+ devices with 16 KB memory pages: these are the oldest native libraries built for them
             // (Cronet 105 is kept by SmartTube only for Android 4.4, HayTube requires Android 8).
             resolutionStrategy.force 'org.chromium.net:cronet-api:' + superTubeCronetVersion

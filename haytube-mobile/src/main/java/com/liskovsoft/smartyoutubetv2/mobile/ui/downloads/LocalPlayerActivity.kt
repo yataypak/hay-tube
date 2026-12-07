@@ -51,7 +51,7 @@ class LocalPlayerActivity : Activity() {
         title = intent.getStringExtra(EXTRA_TITLE)
 
         val newPlayer = ExoPlayerFactory.newSimpleInstance(this)
-        val source = ProgressiveMediaSource.Factory(DefaultDataSourceFactory(this, "SuperTube")).createMediaSource(intent.data)
+        val source = ProgressiveMediaSource.Factory(DefaultDataSourceFactory(this, "HayTube")).createMediaSource(intent.data)
         newPlayer.prepare(source)
         newPlayer.seekTo(position)
         newPlayer.playWhenReady = true
