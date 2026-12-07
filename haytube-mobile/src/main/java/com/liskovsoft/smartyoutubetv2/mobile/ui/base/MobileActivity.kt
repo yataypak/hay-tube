@@ -6,14 +6,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity
 import com.liskovsoft.smartyoutubetv2.mobile.R
+import com.liskovsoft.smartyoutubetv2.mobile.ui.components.isTelevisionDevice
 
 /**
- * Base for every phone/tablet screen.
- * Keeps [MotherActivity] (screensaver, permissions, results, locale) but disables the TV-only tweaks:
- * fake 1080p density, Leanback themes, fullscreen hacks and edge swipe.
+ * Shared activity base for the universal HayTube APK.
+ * Keeps phone/tablet themes while enabling the platform-level TV behavior only on actual TVs.
  */
 abstract class MobileActivity : MotherActivity() {
-    override fun isTvUi(): Boolean = false
+    // The universal APK must not force touch-device behavior on Android TV.
+    // MotherActivity uses this flag for TV density, fullscreen and remote-friendly window handling.
+    override fun isTvUi(): Boolean = isTelevisionDevice(this)
 
     override fun initTheme() {
         setTheme(themeResId)
