@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SuperTube TV (stable): update checks from the SuperTube GitHub releases. Beta and F-Droid builds stay off -->
+    <!-- HayTube TV (stable): update checks from the HayTube GitLab releases. Beta and F-Droid builds stay off -->
     <bool name="app_update_check_enabled">true</bool>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SuperTube: no donation links (the original ones belonged to the SmartTube author) -->
+    <!-- HayTube: no donation links (the original ones belonged to the SmartTube author) -->
     <string-array name="donations" />
 </resources>

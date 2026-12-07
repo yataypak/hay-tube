@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SuperTube: no update manifests (the SmartTube updater is disabled, see app_update_check_enabled) -->
+    <!-- HayTube: no update manifests (the SmartTube updater is disabled, see app_update_check_enabled) -->
     <string-array name="update_urls" />
 </resources>

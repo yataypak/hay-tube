@@ -61,7 +61,7 @@ allprojects {
         }
         if (project.name == 'supertube') {
             // Android 15+ devices with 16 KB memory pages: these are the oldest native libraries built for them
-            // (Cronet 105 is kept by SmartTube only for Android 4.4, SuperTube requires Android 8).
+            // (Cronet 105 is kept by SmartTube only for Android 4.4, HayTube requires Android 8).
             resolutionStrategy.force 'org.chromium.net:cronet-api:' + superTubeCronetVersion
             resolutionStrategy.force 'org.chromium.net:cronet-common:' + superTubeCronetVersion
             resolutionStrategy.force 'org.chromium.net:cronet-embedded:' + superTubeCronetVersion

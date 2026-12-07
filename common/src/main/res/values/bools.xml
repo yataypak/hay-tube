@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Update checks: only the TV stable build (common/src/ststable) checks the SuperTube releases -->
+    <!-- Update checks: only the TV stable build (common/src/ststable) checks the HayTube releases -->
     <bool name="app_update_check_enabled">false</bool>
-    <!-- The phone/tablet app (supertube module) overrides it with true -->
+    <!-- The phone/tablet app (haytube-mobile module) overrides it with true -->
     <bool name="is_mobile_app">false</bool>
 </resources>
