@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.youtube
 
 import android.content.ContentResolver
-import android.database.Cursor
 import android.net.Uri
 import android.provider.OpenableColumns
 import org.json.JSONObject

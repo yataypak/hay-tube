@@ -69,6 +69,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var progressLabel by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
+    var cancelling by remember { mutableStateOf(false) }
     var completed by remember { mutableStateOf(false) }
     val uploaderRef = remember { AtomicReference<YouTubeResumableUploader?>(null) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
@@ -91,6 +92,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                 val result = uploader.upload(pending.first, pending.second, pending.third)
                 mainHandler.post {
                     uploading = false
+                    cancelling = false
                     completed = true
                     progress = 1f
                     progressLabel = "Video yüklendi. Video kimliği: ${result.videoId}"
@@ -98,6 +100,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             } catch (failure: Exception) {
                 mainHandler.post {
                     uploading = false
+                    cancelling = false
                     error = failure.message ?: "Video yüklenirken bilinmeyen bir hata oluştu."
                 }
             }
@@ -113,10 +116,12 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                 startUpload(token)
             } catch (failure: Exception) {
                 uploading = false
+                cancelling = false
                 error = failure.message ?: "YouTube yetkilendirmesi tamamlanamadı."
             }
         } else {
             uploading = false
+            cancelling = false
             error = "YouTube yükleme izni verilmedi."
         }
     }
@@ -214,10 +219,12 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                 TextButton(onClick = onDismiss) { Text("Kapat") }
             } else if (uploading) {
                 TextButton(onClick = {
-                    uploaderRef.get()?.cancel()
-                    uploading = false
-                    error = "Yükleme iptal edildi."
-                }) { Text("İptal et") }
+                    if (!cancelling) {
+                        cancelling = true
+                        uploaderRef.get()?.cancel()
+                        error = "Yükleme durduruluyor; devam eden ağ isteğinin güvenle bitmesi bekleniyor."
+                    }
+                }, enabled = !cancelling) { Text(if (cancelling) "İptal ediliyor…" else "İptal et") }
             } else {
                 Button(
                     enabled = videoUri != null && title.isNotBlank() && activity != null,
@@ -236,6 +243,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                         val host = activity
                         if (host == null) {
                             uploading = false
+                            cancelling = false
                             error = "Bu ekranda Google yetkilendirmesi başlatılamadı."
                         } else {
                             YouTubeUploadAuthorization.request(
@@ -244,6 +252,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                                 onAuthorized = ::startUpload,
                                 onError = { failure ->
                                     uploading = false
+                                    cancelling = false
                                     error = failure.message ?: "YouTube yetkilendirmesi başarısız."
                                 },
                             )
