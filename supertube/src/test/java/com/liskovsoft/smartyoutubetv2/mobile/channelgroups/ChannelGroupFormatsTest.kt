@@ -121,7 +121,7 @@ class ChannelGroupFormatsTest {
         assertFalse(ChannelGroupFormats.isZip("[{}]".toByteArray()))
     }
 
-    // ---- SuperTube export ----
+    // ---- HayTube export ----
 
     private val tricky = listOf(
         ChannelGroupData("id1", "Música \"en vivo\" {live} \\ test", "https://icon/a", listOf(GroupChannel(music, "Rock \"Channel\"}", "https://yt3/rock"), GroupChannel(cooking))),
@@ -136,7 +136,7 @@ class ChannelGroupFormatsTest {
     }
 
     /**
-     * SmartTube and SuperTube TV import the export with their GrayJay importer, which first runs these replacements
+     * SmartTube and HayTube TV import the export with their GrayJay importer, which first runs these replacements
      * and then reads "name", "image.url" and the channel ids from "urls".
      */
     @Test
@@ -186,7 +186,7 @@ class ChannelGroupFormatsTest {
     }
 
     @Test
-    fun readsTheGroupsOfASuperTubeBackup() {
+    fun readsTheGroupsOfAHayTubeBackup() {
         val backup = """{"format":"supertube-backup","version":1,"favorites":[],"settings":{},"channelGroups":${ChannelGroupFormats.toExportJson(tricky)}}"""
         assertEquals(tricky.map { it.copy(id = null) }, ChannelGroupFormats.parseJson(backup, "NewPipe"))
     }

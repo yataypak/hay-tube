@@ -7,11 +7,12 @@ import org.junit.Test
 class UpdateCheckerTest {
     @Test
     fun picksThePhoneApkFromAReleaseWithTvApks() {
-        assertTrue(UpdateChecker.isPhoneApk("SuperTube-1.4.apk"))
-        assertTrue(UpdateChecker.isPhoneApk("SuperTube_1.4_release.apk"))
-        assertFalse(UpdateChecker.isPhoneApk("SuperTubeTV_stable_1.4_arm64-v8a.apk"))
-        assertFalse(UpdateChecker.isPhoneApk("SuperTubeTV_stable_1.4_universal.apk"))
-        assertFalse(UpdateChecker.isPhoneApk("supertube_tv.json"))
+        assertTrue(UpdateChecker.isPhoneApk("HayTube_1.4_debug.apk"))
+        assertTrue(UpdateChecker.isPhoneApk("HayTube_1.4_release.apk"))
+        assertFalse(UpdateChecker.isPhoneApk("HayTubeTV_stable_1.4_arm64-v8a.apk"))
+        assertFalse(UpdateChecker.isPhoneApk("HayTubeTV_stable_1.4_universal.apk"))
+        assertFalse(UpdateChecker.isPhoneApk("haytube_tv.json"))
+        assertFalse(UpdateChecker.isPhoneApk("SuperTube_1.4.apk"))
     }
 
     @Test
