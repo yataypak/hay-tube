@@ -148,7 +148,7 @@ android {
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {
-            applicationId "es.gestal.supertube.tv"
+            applicationId "com.haytube.tv"
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {
