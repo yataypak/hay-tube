@@ -114,7 +114,7 @@
     <string name="mobile_widget_description">आपके पसंदीदा वीडियो, बस एक टैप दूर</string>
     <string name="mobile_about_tagline">फ़ोन और टैबलेट के लिए बिना विज्ञापन वाला YouTube क्लाइंट</string>
     <string name="mobile_about_authors">लेखक</string>
-    <string name="mobile_about_supertube_role">HayTube: मोबाइल ऐप, इंटरफ़ेस और नई सुविधाएँ</string>
+    <string name="mobile_about_haytube_role">HayTube: मोबाइल ऐप, इंटरफ़ेस और नई सुविधाएँ</string>
     <string name="mobile_about_smarttube_role">SmartTube: मूल ऐप और YouTube इंजन</string>
     <string name="mobile_about_links">लिंक</string>
     <string name="mobile_about_source">सोर्स कोड</string>

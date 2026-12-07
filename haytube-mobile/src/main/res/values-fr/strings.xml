@@ -117,7 +117,7 @@
     <string name="mobile_widget_description">Vos vidéos favorites, à portée de main</string>
     <string name="mobile_about_tagline">Client YouTube sans publicité pour téléphones et tablettes</string>
     <string name="mobile_about_authors">Auteurs</string>
-    <string name="mobile_about_supertube_role">HayTube : application mobile, interface et nouvelles fonctionnalités</string>
+    <string name="mobile_about_haytube_role">HayTube : application mobile, interface et nouvelles fonctionnalités</string>
     <string name="mobile_about_smarttube_role">SmartTube : application d\'origine et moteur YouTube</string>
     <string name="mobile_about_links">Liens</string>
     <string name="mobile_about_source">Code source</string>

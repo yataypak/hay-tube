@@ -114,7 +114,7 @@
     <string name="mobile_widget_description">Deine Lieblingsvideos, nur einen Tipp entfernt</string>
     <string name="mobile_about_tagline">Werbefreier YouTube-Client für Smartphones und Tablets</string>
     <string name="mobile_about_authors">Autoren</string>
-    <string name="mobile_about_supertube_role">HayTube: Mobile App, Oberfläche und neue Funktionen</string>
+    <string name="mobile_about_haytube_role">HayTube: Mobile App, Oberfläche und neue Funktionen</string>
     <string name="mobile_about_smarttube_role">SmartTube: ursprüngliche App und YouTube-Engine</string>
     <string name="mobile_about_links">Links</string>
     <string name="mobile_about_source">Quellcode</string>

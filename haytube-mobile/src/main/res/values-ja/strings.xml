@@ -113,7 +113,7 @@
     <string name="mobile_widget_description">お気に入りの動画にワンタップで</string>
     <string name="mobile_about_tagline">スマートフォンとタブレット向けの広告なし YouTube クライアント</string>
     <string name="mobile_about_authors">作者</string>
-    <string name="mobile_about_supertube_role">HayTube: モバイルアプリ、インターフェース、新機能</string>
+    <string name="mobile_about_haytube_role">HayTube: モバイルアプリ、インターフェース、新機能</string>
     <string name="mobile_about_smarttube_role">SmartTube: オリジナルアプリと YouTube エンジン</string>
     <string name="mobile_about_links">リンク</string>
     <string name="mobile_about_source">ソースコード</string>
