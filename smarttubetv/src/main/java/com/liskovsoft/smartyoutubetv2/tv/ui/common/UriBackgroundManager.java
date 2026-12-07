@@ -135,7 +135,7 @@ public class UriBackgroundManager {
     }
 
     /**
-     * Default SuperTube image (no video focused yet), or the plain theme color in the player and in lite mode.
+     * Default HayTube image (no video focused yet), or the plain theme color in the player and in lite mode.
      */
     private void showRestingBackground() {
         if (isAmbientAllowed()) {

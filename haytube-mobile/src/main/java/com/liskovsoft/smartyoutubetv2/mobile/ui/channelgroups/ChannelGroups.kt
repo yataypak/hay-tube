@@ -110,7 +110,7 @@ import io.reactivex.schedulers.Schedulers
 
 /**
  * "Channel groups" section: group chips, the channels of the selected group as an avatar strip and the latest
- * videos of those channels (RSS, like the TV groups). Groups are shared with SuperTube TV and SmartTube.
+ * videos of those channels (RSS, like the TV groups). Groups are shared with HayTube TV and SmartTube.
  */
 @Composable
 fun ChannelGroupsScreen(onLongClick: (Video) -> Unit) {

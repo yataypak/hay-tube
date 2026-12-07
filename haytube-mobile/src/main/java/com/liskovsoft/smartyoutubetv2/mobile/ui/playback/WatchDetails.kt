@@ -164,7 +164,7 @@ private fun VideoHeader(state: PlayerUiState, presenter: PlaybackPresenter) {
                 Spacer(Modifier.width(12.dp))
                 Text(video?.getAuthor() ?: "", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // Channel groups (shared with SuperTube TV / SmartTube)
+            // Channel groups (shared with HayTube TV / SmartTube)
             video?.channelId?.let { id ->
                 val inGroup = ChannelGroupsStore.instance(LocalContext.current).groupsWith(id).isNotEmpty()
                 var showGroups by remember { mutableStateOf(false) }

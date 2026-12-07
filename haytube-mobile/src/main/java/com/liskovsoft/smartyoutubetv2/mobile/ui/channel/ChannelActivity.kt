@@ -161,7 +161,7 @@ class ChannelActivity : ScreenActivity(), ChannelView {
         }
     }
 
-    /** Channel groups (shared with SuperTube TV / SmartTube): highlighted when the channel is already in one */
+    /** Channel groups (shared with HayTube TV / SmartTube): highlighted when the channel is already in one */
     @Composable
     private fun AddToGroupButton(revision: Int) {
         val channelId = presenter.channel?.channelId ?: presenter.channelId?.takeIf { it.startsWith("UC") } ?: return

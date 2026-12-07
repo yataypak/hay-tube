@@ -353,7 +353,7 @@ private fun SettingsList(items: List<SettingsItem>) {
     var showAbout by remember { mutableStateOf(false) }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
-        // SuperTube-only options: backup of favorites/settings and updates from the SuperTube releases
+        // HayTube-only options: backup of favorites/settings and updates from the HayTube releases
         if (activity != null) {
             item {
                 Text(stringResource(R.string.mobile_haytube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
@@ -419,7 +419,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         items(items.size) { index ->
             val item = items[index]
             ListItem(
-                // SmartTube's About dialog is empty in this fork (its updater is disabled): show the SuperTube one
+                // SmartTube's About dialog is empty in this fork (its updater is disabled): show the HayTube one
                 modifier = Modifier.combinedClickableCompat { if (item.imageResId == CommonR.drawable.settings_about) showAbout = true else item.onClick?.run() },
                 headlineContent = { Text(item.title ?: "") },
                 leadingContent = {
