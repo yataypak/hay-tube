@@ -24,8 +24,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 public class BackupAndRestoreHelper implements OnResult {
-    // SuperTube: was SmartTubeBackup. Restoring uses the file picker, so older backups can still be chosen there.
-    public static final String BACKUP_FOLDER_NAME = "SuperTubeBackup";
+    // HayTube: legacy backup folders remain supported during restore.
+    public static final String BACKUP_FOLDER_NAME = "HayTubeBackup";
     private static final int REQ_PICK_FILES = 1001;
     private final Context mContext;
     private Runnable mOnSuccess;

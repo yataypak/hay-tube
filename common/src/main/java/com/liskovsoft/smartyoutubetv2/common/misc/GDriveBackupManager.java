@@ -277,7 +277,7 @@ public class GDriveBackupManager {
     }
 
     private void showRestoreChooserDialog() {
-        mRestoreAction = Observable.concat(getBackupDirs(ROOT_BACKUP_DIR), getBackupDirs(LEGACY_ROOT_BACKUP_DIR))
+        mRestoreAction = Observable.concat(getBackupDirs(ROOT_BACKUP_DIR), getBackupDirs(LEGACY_ROOT_BACKUP_DIR), getBackupDirs(OLDER_ROOT_BACKUP_DIR))
                 .toList()
                 .map(GDriveBackupManager::flatten)
                 .subscribeOn(Schedulers.io())
