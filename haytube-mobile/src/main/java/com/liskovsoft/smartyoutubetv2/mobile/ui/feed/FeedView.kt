@@ -192,14 +192,30 @@ fun CompactVideoCard(video: Video, actions: VideoActions, modifier: Modifier = M
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(video.getTitle() ?: "", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                video.getSecondTitle()?.toString() ?: "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
-            )
+            val subtitle = video.getSecondTitleFull()?.toString()?.takeIf { it.isNotBlank() }
+            val author = video.getAuthor()?.trim()?.takeIf { it.isNotEmpty() }
+            val showAuthor = author != null &&
+                (subtitle == null || !subtitle.contains(author, ignoreCase = true))
+            if (showAuthor) {
+                Text(
+                    author!!,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 3.dp),
+                )
+            }
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
         IconButton(onClick = { actions.onLongClick(video) }) {
             Icon(Icons.Default.MoreVert, stringResource(R.string.mobile_more_options), tint = MaterialTheme.colorScheme.onSurfaceVariant)
