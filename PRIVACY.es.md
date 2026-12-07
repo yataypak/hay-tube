@@ -1,30 +1,30 @@
 [English](PRIVACY.md) · **Español**
 
-# Política de privacidad · SuperTube
+# Política de privacidad · HayTube
 
 *Última actualización: 2026-11-03*
 
 ## En resumen
 
-Las apps SuperTube (`es.gestal.supertube` para móviles y tablets y `es.gestal.supertube.tv` para
-Android TV) y esta web **no recogen ningún dato personal para el desarrollador**. No hay cuentas de SuperTube,
-ni analíticas, ni publicidad, ni informes de errores. SuperTube no tiene servidor propio.
+Las apps HayTube (`es.gestal.supertube` para móviles y tablets y `es.gestal.supertube.tv` para
+Android TV) y esta web **no recogen ningún dato personal para el desarrollador**. No hay cuentas de HayTube,
+ni analíticas, ni publicidad, ni informes de errores. HayTube no tiene servidor propio.
 
 ## Responsable
 
-Juan Gestal, desarrollador de SuperTube. Contacto: [juan@gestal.es](mailto:juan@gestal.es). Si nos escribes, solo usamos
+Juan Gestal, desarrollador de HayTube. Contacto: [juan@gestal.es](mailto:juan@gestal.es). Si nos escribes, solo usamos
 tu correo para responderte y lo borramos al terminar la conversación.
 
 ## Datos que se quedan en tu dispositivo
 
 Para funcionar, la app guarda en tu dispositivo: tus ajustes, favoritos y carpetas, las búsquedas recientes, por dónde
-ibas en cada vídeo, los archivos descargados (en `Movies/SuperTube` y `Music/SuperTube`) y, solo si
+ibas en cada vídeo, los archivos descargados (en `Movies/HayTube` y `Music/HayTube`) y, solo si
 inicias sesión, la sesión de tu cuenta de Google. Nada de esto se nos envía. Puedes borrarlo limpiando los datos de la app
 o desinstalándola. Las copias de seguridad son archivos que exportas tú o, si lo eliges, copias en tu propio Google Drive.
 
 ## Servicios a los que se conecta la app
 
-Para mostrar los vídeos, SuperTube se conecta **directamente** desde tu dispositivo a estos servicios.
+Para mostrar los vídeos, HayTube se conecta **directamente** desde tu dispositivo a estos servicios.
 Reciben tu dirección IP y los datos necesarios para cada petición, y los tratan según sus propias políticas; el
 desarrollador no recibe nada:
 
@@ -53,7 +53,7 @@ guardar registros de acceso habituales (dirección IP, fecha y página) por segu
 
 ## Menores
 
-SuperTube no está dirigida a menores. El contenido procede de YouTube, que tiene sus propias normas de edad.
+HayTube no está dirigida a menores. El contenido procede de YouTube, que tiene sus propias normas de edad.
 
 ## Tus derechos
 
@@ -64,4 +64,4 @@ herramientas de tu cuenta de Google. También puedes reclamar ante la Agencia Es
 
 Si esta política cambia, la nueva versión se publicará en esta página con su fecha.
 
-Esta política también está publicada en [https://gestal.es/supertube/es/privacy/](https://gestal.es/supertube/es/privacy/).
+Esta política también está publicada en [https://gitlab.com/paketlemesistemleri/hay-tubees/privacy/](https://gitlab.com/paketlemesistemleri/hay-tubees/privacy/).
