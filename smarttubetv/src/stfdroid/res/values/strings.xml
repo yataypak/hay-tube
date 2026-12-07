@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string translatable="false" name="app_name"><![CDATA[SuperTube F-Droid]]></string>
-    <string translatable="false" name="browse_title"><![CDATA[SuperTube F-Droid]]></string>
+    <string translatable="false" name="app_name"><![CDATA[HayTube F-Droid]]></string>
+    <string translatable="false" name="browse_title"><![CDATA[HayTube F-Droid]]></string>
 </resources>

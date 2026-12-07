@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string translatable="false" name="app_name"><![CDATA[SuperTube]]></string>
-    <string translatable="false" name="browse_title"><![CDATA[SuperTube]]></string>
+    <string translatable="false" name="app_name"><![CDATA[HayTube]]></string>
+    <string translatable="false" name="browse_title"><![CDATA[HayTube]]></string>
 </resources>
