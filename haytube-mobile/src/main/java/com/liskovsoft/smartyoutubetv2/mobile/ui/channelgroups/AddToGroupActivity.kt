@@ -12,7 +12,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.HayTubeTheme
 
 /** Transparent screen with the "Add to group" sheet, opened from the long press menu of a video or a channel */
 class AddToGroupActivity : MobileActivity() {
-    override val themeResId: Int = R.style.Theme_SuperTube_Mobile_Dialog
+    override val themeResId: Int = R.style.Theme_HayTube_Mobile_Dialog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

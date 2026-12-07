@@ -100,7 +100,7 @@ class PlaybackActivity : ScreenActivity(), PlaybackView {
         }
     }
 
-    override val themeResId: Int = R.style.Theme_SuperTube_Mobile_Player
+    override val themeResId: Int = R.style.Theme_HayTube_Mobile_Player
     override val hasDarkSystemBars: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {

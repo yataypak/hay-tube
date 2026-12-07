@@ -42,7 +42,7 @@ class AppDialogActivity : MobileActivity(), AppDialogView {
     private var isPausedState = false
     private var viewId = -1
 
-    override val themeResId: Int = R.style.Theme_SuperTube_Mobile_Dialog
+    override val themeResId: Int = R.style.Theme_HayTube_Mobile_Dialog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -19,7 +19,7 @@ abstract class MobileActivity : MotherActivity() {
         setTheme(themeResId)
     }
 
-    protected open val themeResId: Int = R.style.Theme_SuperTube_Mobile
+    protected open val themeResId: Int = R.style.Theme_HayTube_Mobile
 
     /** Always light system bar icons (black screens like the player), whatever the system theme */
     protected open val hasDarkSystemBars: Boolean = false
