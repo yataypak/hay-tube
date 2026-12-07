@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -509,13 +511,13 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
     var subtitleScale by remember { mutableStateOf(playerData.subtitleScale.coerceIn(0.5f, 2.5f)) }
     var subtitlePosition by remember { mutableStateOf(playerData.subtitlePosition.coerceIn(0f, 0.3f)) }
     val styles = playerData.subtitleStyles
-    val selectedStyle = playerData.subtitleStyle
+    var selectedStyle by remember { mutableStateOf(playerData.subtitleStyle) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mobile_subtitle_appearance)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.mobile_subtitle_size, (subtitleScale * 100).toInt()), style = MaterialTheme.typography.titleSmall)
                 Slider(
                     value = subtitleScale,
@@ -533,7 +535,7 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.mobile_subtitle_style), style = MaterialTheme.typography.titleSmall)
                 styles.forEach { style ->
                     TextButton(
-                        onClick = { playerData.setSubtitleStyle(style) },
+                        onClick = { playerData.setSubtitleStyle(style); selectedStyle = style },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
