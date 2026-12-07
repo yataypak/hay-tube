@@ -113,7 +113,7 @@
     <string name="mobile_widget_description">좋아하는 동영상을 한 번의 탭으로</string>
     <string name="mobile_about_tagline">휴대전화와 태블릿용 광고 없는 YouTube 클라이언트</string>
     <string name="mobile_about_authors">제작자</string>
-    <string name="mobile_about_supertube_role">HayTube: 모바일 앱, 인터페이스 및 새 기능</string>
+    <string name="mobile_about_haytube_role">HayTube: 모바일 앱, 인터페이스 및 새 기능</string>
     <string name="mobile_about_smarttube_role">SmartTube: 원본 앱 및 YouTube 엔진</string>
     <string name="mobile_about_links">링크</string>
     <string name="mobile_about_source">소스 코드</string>

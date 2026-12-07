@@ -116,7 +116,7 @@
     <string name="mobile_widget_description">Любимые видео в одно касание</string>
     <string name="mobile_about_tagline">YouTube-клиент без рекламы для телефонов и планшетов</string>
     <string name="mobile_about_authors">Авторы</string>
-    <string name="mobile_about_supertube_role">HayTube: мобильное приложение, интерфейс и новые функции</string>
+    <string name="mobile_about_haytube_role">HayTube: мобильное приложение, интерфейс и новые функции</string>
     <string name="mobile_about_smarttube_role">SmartTube: оригинальное приложение и движок YouTube</string>
     <string name="mobile_about_links">Ссылки</string>
     <string name="mobile_about_source">Исходный код</string>
