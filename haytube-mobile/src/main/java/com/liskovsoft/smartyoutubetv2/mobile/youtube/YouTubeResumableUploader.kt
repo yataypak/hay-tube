@@ -18,6 +18,7 @@ class YouTubeResumableUploader(
     private val resolver: ContentResolver,
     private val accessToken: String,
     private val onProgress: (uploadedBytes: Long, totalBytes: Long) -> Unit,
+    private val onSessionReady: (sessionUrl: String) -> Unit = {},
 ) {
     data class Metadata(
         val title: String,
@@ -61,7 +62,8 @@ class YouTubeResumableUploader(
             ?: throw IllegalArgumentException("Video dosyasının boyutu okunamadı.")
         require(total > 0L) { "Video dosyası boş." }
 
-        var sessionUrl = existingSessionUrl ?: createSession(total, mimeType, metadata)
+        val sessionUrl = existingSessionUrl ?: createSession(total, mimeType, metadata)
+        onSessionReady(sessionUrl)
         var uploaded = if (existingSessionUrl != null) queryUploadedBytes(sessionUrl, total) else 0L
         val chunkSize = 8L * 1024L * 1024L // 8 MiB, multiple of YouTube's 256 KiB alignment.
 
