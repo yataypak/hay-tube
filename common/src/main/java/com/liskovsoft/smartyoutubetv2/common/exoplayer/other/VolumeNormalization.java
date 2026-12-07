@@ -5,7 +5,7 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
  * <ul>
  * <li>TV style (SmartTube): the player volume is about halved and a {@link VolumeBooster} (the system LoudnessEnhancer,
  * a compressor) adds the gain back, so quiet videos are boosted on TV speakers.</li>
- * <li>Web style (SuperTube phone app): the same as YouTube in a browser. Loud videos are turned down, the others play
+ * <li>Web style (HayTube phone app): the same as YouTube in a browser. Loud videos are turned down, the others play
  * at full volume, and there is no booster. On phones the booster result depends on the device (on some it barely
  * works), so videos sounded quieter than in the browser.</li>
  * </ul>

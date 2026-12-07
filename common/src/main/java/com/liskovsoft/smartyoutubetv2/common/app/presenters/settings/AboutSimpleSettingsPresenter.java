@@ -39,7 +39,7 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
             // No voice search bridge: the original one replaces YouTube with a SmartTube launcher
         }
 
-        // SuperTube project page (releases, sources, issues) as a QR code: TVs have no easy browser
+        // HayTube project page (releases, sources, issues) as a QR code: TVs have no easy browser
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.sources),
                 option -> Utils.openLink(getContext(), Utils.toQrCodeLink(getContext().getString(R.string.sources_url)))));
 
