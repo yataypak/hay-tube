@@ -46,7 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import android.content.pm.PackageManager
+import com.liskovsoft.smartyoutubetv2.mobile.ui.components.adaptiveVideoCardMinWidth
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,8 +78,7 @@ fun FeedView(
         return
     }
 
-    val context = LocalContext.current
-    val isTelevision = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    val cardMinWidth = adaptiveVideoCardMinWidth()
     val state = rememberLazyGridState()
     ScrollToTopEffect(scrollToTop, isAtTop = { state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0 }) { state.animateScrollToItem(0) }
     // A single list (grid sections) can't be a carousel: show it as a list
@@ -87,7 +86,7 @@ fun FeedView(
     val showTitles = feed.rows.size > 1
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (isTelevision) 260.dp else 160.dp),
+        columns = GridCells.Adaptive(cardMinWidth),
         state = state,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp),

@@ -18,8 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import android.content.pm.PackageManager
+import com.liskovsoft.smartyoutubetv2.mobile.ui.components.adaptiveVideoCardMinWidth
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -36,7 +35,7 @@ fun MultiRowGrid(
     modifier: Modifier = Modifier,
     state: LazyGridState = rememberLazyGridState(),
 ) {
-    val isTelevision = LocalContext.current.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    val cardMinWidth = adaptiveVideoCardMinWidth()
     val reached by remember {
         derivedStateOf {
             val total = state.layoutInfo.totalItemsCount
@@ -53,7 +52,7 @@ fun MultiRowGrid(
 
     // Shorts are 2x narrower: use a small base cell and let regular videos span 2 cells
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (isTelevision) 260.dp else 160.dp),
+        columns = GridCells.Adaptive(cardMinWidth),
         state = state,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp),
