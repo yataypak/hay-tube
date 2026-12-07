@@ -240,7 +240,7 @@ fun ShortsCard(video: Video, actions: VideoActions, modifier: Modifier = Modifie
                 }
                 if (author != null) {
                     Text(
-                        text = if (author.startsWith("@")) author else "@$author",
+                        text = author,
                         color = Color.White.copy(alpha = 0.9f),
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
@@ -293,5 +293,15 @@ fun ChannelCard(video: Video, actions: VideoActions, modifier: Modifier = Modifi
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
         )
+        video.getSecondTitleFull()?.toString()?.takeIf { it.isNotBlank() }?.let { details ->
+            Text(
+                details,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
