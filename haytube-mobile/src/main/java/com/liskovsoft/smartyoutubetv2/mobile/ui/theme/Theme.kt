@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -23,6 +22,8 @@ private val DarkColors = darkColorScheme(
     onSurface = Color(0xFFF4F1F2),
     surfaceVariant = Color(0xFF242225),
     onSurfaceVariant = Color(0xFFC9C2C5),
+    surfaceContainerLowest = Color(0xFF050505),
+    surfaceContainerLow = Color(0xFF101012),
     surfaceContainer = Color(0xFF141315),
     surfaceContainerHigh = Color(0xFF201E20),
     surfaceContainerHighest = Color(0xFF2B282B),
@@ -45,14 +46,14 @@ private val LightColors = lightColorScheme(
     outline = Color(0xFF827579),
 )
 
-/** Accent used by live badges, watch progress and player controls. */
+/** HayTube brand accent for live badges, watch progress and player controls. */
 val HayTubeRed = HayTubeAccent
-// Kept as a source-compatible alias for existing feed/player components.
+/** Source-compatible alias used by feed/player components. */
 val YouTubeRed = HayTubeRed
 
 @Composable
 fun HayTubeTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
