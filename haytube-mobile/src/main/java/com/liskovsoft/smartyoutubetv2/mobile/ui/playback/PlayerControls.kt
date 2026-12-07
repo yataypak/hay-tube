@@ -227,7 +227,7 @@ private fun SeekBar(state: PlayerUiState, presenter: PlaybackPresenter, engine: 
     }
 }
 
-private val QUICK_SPEEDS = listOf(1f, 1.5f, 2f)
+private val QUICK_SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
 /** Speed pill of the top bar: tap cycles 1× → 1.5× → 2×, long press opens the full speed list */
 @OptIn(ExperimentalFoundationApi::class)
