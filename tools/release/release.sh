@@ -34,11 +34,6 @@ mkdir -p "$DIST"
 cp "haytube-mobile/build/outputs/apk/stbeta/release/HayTube_${VERSION}_release.apk" "$DIST/"
 cp smarttubetv/build/outputs/apk/ststable/release/HayTubeTV_stable_"$VERSION"_*.apk "$DIST/"
 
-python3 tools/release/tv_update_manifest.py --version "$VERSION"
-git add update/haytube_tv.json
-git commit -m "HayTube TV $VERSION güncelleme manifesti"
-git push origin main
-
 ASSETS='[]'
 for file in "$DIST"/*.apk; do
   [[ -f "$file" ]] || continue
@@ -55,5 +50,12 @@ curl --fail --silent --show-error --request POST \
   --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
   --header "Content-Type: application/json" \
   --data "$PAYLOAD" "$API/projects/$PROJECT_ID/releases"
+
+python3 tools/release/tv_update_manifest.py
+if ! git diff --quiet -- update/haytube_tv.json; then
+  git add update/haytube_tv.json
+  git commit -m "HayTube TV $VERSION güncelleme manifesti"
+  git push origin main
+fi
 
 echo "HayTube $VERSION GitLab Release olarak yayımlandı."
