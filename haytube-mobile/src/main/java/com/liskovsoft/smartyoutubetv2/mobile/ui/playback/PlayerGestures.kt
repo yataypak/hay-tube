@@ -90,8 +90,12 @@ fun Modifier.playerGestures(
                 presenter.onKeyDown(-1) // reset the auto hide timer
             },
             onDoubleTap = { offset ->
-                val forward = offset.x > size.width / 2
                 val duration = engine.durationMs
+                // Canlı yayınlarda ve süre bilgisi henüz gelmemişken seek isteği
+                // göndermek oynatıcı konumunu bozabiliyor. Süre geldiyse (DVR dahil) devam et.
+                if (duration <= 0L) return@detectTapGestures
+
+                val forward = offset.x > size.width / 2
                 var target = (engine.positionMs + if (forward) SEEK_STEP_MS else -SEEK_STEP_MS).coerceAtLeast(0)
                 // Stay before the end: seeking past it ends the video (and may jump to the next one)
                 if (duration > 1_000) target = target.coerceAtMost(duration - 1_000)
