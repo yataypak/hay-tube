@@ -92,6 +92,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -113,6 +114,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.ui.components.RemoteImage
@@ -362,10 +364,12 @@ private fun ChannelsStrip(content: SectionContent, presenter: BrowsePresenter) {
 private fun SettingsList(items: List<SettingsItem>) {
     val activity = LocalContext.current as? BrowseActivity
     var showAbout by remember { mutableStateOf(false) }
+    var showSubtitleAppearance by remember { mutableStateOf(false) }
     var settingsQuery by rememberSaveable { mutableStateOf("") }
     val filteredItems = remember(items, settingsQuery) {
         if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true }
     }
+    val subtitleOptionsMatch = settingsQuery.isBlank() || listOf("altyazı", "altyazı görünümü", "boyut", "konum").any { it.contains(settingsQuery.trim(), ignoreCase = true) || settingsQuery.trim().contains(it, ignoreCase = true) }
     val hayTubeOptionsMatch = remember(activity, settingsQuery) {
         val query = settingsQuery.trim()
         if (query.isBlank()) {
@@ -385,6 +389,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         }
     }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
+    if (showSubtitleAppearance) SubtitleAppearanceDialog(onDismiss = { showSubtitleAppearance = false })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
         item {
             OutlinedTextField(
@@ -395,6 +400,16 @@ private fun SettingsList(items: List<SettingsItem>) {
                 label = { Text(stringResource(R.string.mobile_settings_search)) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             )
+        }
+        if (subtitleOptionsMatch) {
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { showSubtitleAppearance = true },
+                    headlineContent = { Text(stringResource(R.string.mobile_subtitle_appearance)) },
+                    supportingContent = { Text(stringResource(R.string.mobile_subtitle_appearance_desc)) },
+                    leadingContent = { Icon(Icons.Outlined.ClosedCaption, null) },
+                )
+            }
         }
         // HayTube-only options: backup of favorites/settings and updates from the HayTube releases
         if (activity != null && hayTubeOptionsMatch) {
@@ -485,6 +500,52 @@ private fun SettingsList(items: List<SettingsItem>) {
             )
         }
     }
+}
+
+@Composable
+private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val playerData = remember(context) { PlayerData.instance(context) }
+    var subtitleScale by remember { mutableStateOf(playerData.subtitleScale.coerceIn(0.5f, 2.5f)) }
+    var subtitlePosition by remember { mutableStateOf(playerData.subtitlePosition.coerceIn(0f, 0.3f)) }
+    val styles = playerData.subtitleStyles
+    val selectedStyle = playerData.subtitleStyle
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.mobile_subtitle_appearance)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.mobile_subtitle_size, (subtitleScale * 100).toInt()), style = MaterialTheme.typography.titleSmall)
+                Slider(
+                    value = subtitleScale,
+                    onValueChange = { subtitleScale = it },
+                    onValueChangeFinished = { playerData.setSubtitleScale(subtitleScale) },
+                    valueRange = 0.5f..2.5f,
+                )
+                Text(stringResource(R.string.mobile_subtitle_position, (subtitlePosition * 100).toInt()), style = MaterialTheme.typography.titleSmall)
+                Slider(
+                    value = subtitlePosition,
+                    onValueChange = { subtitlePosition = it },
+                    onValueChangeFinished = { playerData.setSubtitlePosition(subtitlePosition) },
+                    valueRange = 0f..0.3f,
+                )
+                Text(stringResource(R.string.mobile_subtitle_style), style = MaterialTheme.typography.titleSmall)
+                styles.forEach { style ->
+                    TextButton(
+                        onClick = { playerData.setSubtitleStyle(style) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = stringResource(style.nameResId),
+                            color = if (style == selectedStyle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mobile_close)) } },
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
