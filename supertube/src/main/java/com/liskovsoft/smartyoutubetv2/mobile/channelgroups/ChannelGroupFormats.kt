@@ -15,10 +15,10 @@ data class ChannelGroupData(val id: String?, val title: String, val iconUrl: Str
 data class MergeStep(val targetId: String?, val title: String, val iconUrl: String?, val newChannels: List<GroupChannel>)
 
 /**
- * Formats used to move channel groups between SuperTube (phone and TV) and SmartTube.
+ * Formats used to move channel groups between HayTube (phone and TV) and SmartTube.
  *
  * - SmartTube's own storage (`files/yt_service_prefs/<profile>_channel_group_data`, also inside its backup zips).
- * - The SuperTube export: a GrayJay-compatible JSON array, so SmartTube and SuperTube TV can import it with
+ * - The HayTube export: a GrayJay-compatible JSON array, so SmartTube and HayTube TV can import it with
  *   "Import (GrayJay/PocketTube/NewPipe)". Every group also carries "channels" with names and avatars.
  * - GrayJay, PocketTube and NewPipe exports.
  *
@@ -38,7 +38,7 @@ object ChannelGroupFormats {
 
     private const val DATA_SUFFIX = "_channel_group_data"
     private const val PREFS_XML = "yt_service_prefs.xml"
-    private const val FORMAT = "supertube-channel-groups"
+    private const val FORMAT = "haytube-channel-groups"
 
     private val CHANNEL_ID = Regex("^UC[\\w-]{22}$")
     private val CHANNEL_URL = Regex("/channel/(UC[\\w-]{22})")
@@ -139,7 +139,7 @@ object ChannelGroupFormats {
 
     fun isZip(head: ByteArray): Boolean = head.size >= 4 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte() && head[2].toInt() == 3 && head[3].toInt() == 4
 
-    // ---- SuperTube export (GrayJay compatible) ----
+    // ---- HayTube export (GrayJay compatible) ----
 
     /**
      * Written by hand: SmartTube's GrayJay importer strips the quotes around embedded objects ("{ -> {, }" -> {,
@@ -152,7 +152,7 @@ object ChannelGroupFormats {
             if (index > 0) append(",\n")
             append("  {\n")
             append("    \"format\":").append(jsonText(FORMAT)).append(",\n")
-            append("    \"id\":").append(jsonText(group.id ?: "supertube-$index")).append(",\n")
+            append("    \"id\":").append(jsonText(group.id ?: "haytube-$index")).append(",\n")
             append("    \"name\":").append(jsonText(group.title)).append(",\n")
             append("    \"image\":{\"url\":").append(jsonText(group.iconUrl)).append("},\n")
             append("    \"urls\":[").append(group.channels.joinToString(",") { jsonText("https://www.youtube.com/channel/${it.channelId}") }).append("],\n")
@@ -179,7 +179,7 @@ object ChannelGroupFormats {
     // ---- Import of any supported JSON ----
 
     /**
-     * Groups from a SuperTube export, a SuperTube phone backup, GrayJay, PocketTube or NewPipe.
+     * Groups from a SuperTube export, a HayTube phone backup, GrayJay, PocketTube or NewPipe.
      * [newPipeTitle] names the single group made from a NewPipe subscriptions export. Null when not recognized.
      */
     fun parseJson(text: String, newPipeTitle: String): List<ChannelGroupData>? {
