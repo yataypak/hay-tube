@@ -1,8 +1,8 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTube
-Upstream-Contact: Juan Gestal <juan@gestal.es>
-Source: https://github.com/jgestal/SuperTube
-Comment: SuperTube is a fork of SmartTube by yuliskov (https://github.com/yuliskov/SmartTube), MIT license.
+Upstream-Name: HayTube
+Upstream-Contact: HayTube project maintainers
+Source: https://gitlab.com/paketlemesistemleri/hay-tube
+Comment: HayTube is a downstream rebrand and adaptation of SuperTube, which is based on SmartTube by yuliskov. Original upstream source and copyright notices are retained below.
 
 Files: *
 Copyright: 2020-present yuliskov (SmartTube)
