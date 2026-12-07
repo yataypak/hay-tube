@@ -72,8 +72,8 @@ fabric.properties
 *BAK.java
 hs_err_pid*.log
 
-# SuperTube release signing (keep out of git)
-supertube/keystore.properties
+# HayTube release signing (keep out of git)
+haytube-mobile/keystore.properties
 *.jks
 
 # Root signing config for the TV app (smarttubetv); contains passwords

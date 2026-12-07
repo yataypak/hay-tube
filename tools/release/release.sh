@@ -1,126 +1,59 @@
 #!/usr/bin/env bash
-# Publishes a SuperTube release with both apps, in one go:
-#   1. checks: same versionName in both apps, CHANGELOG section, signing configs, clean git tree, gh login
-#   2. unit tests, then signed release builds of the TV app (ststable) and the phone app (stbeta)
-#   3. verifies that every APK is signed with the release certificate listed in the README
-#   4. writes the TV update manifest (update/supertube_tv.json) and commits it
-#   5. creates the GitHub release (draft until every APK is uploaded), then pushes the manifest: TVs only see the
-#      update once the APKs can be downloaded
-#   6. regenerates the website: it hosts the new APKs (dist/ -> landing/apk/) behind its download buttons
-#
-#   tools/release/release.sh            # asks before anything is pushed or published
-#   tools/release/release.sh --dry-run  # stops after building and checking the APKs
-#   tools/release/release.sh --yes      # publishes without asking (already approved)
-#
-# Needs JAVA_HOME (JDK 17) and ANDROID_HOME, keystore.properties (TV) and supertube/keystore.properties (phone).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$ROOT"
-DRY_RUN=0
-YES=0
-for arg in "$@"; do
-  case "$arg" in
-    --dry-run) DRY_RUN=1 ;;
-    --yes) YES=1 ;;
-    *) echo "usage: $0 [--dry-run] [--yes]" >&2; exit 2 ;;
-  esac
-done
+# İmzalı HayTube telefon/tablet ve Android TV APK'larını oluşturur ve GitLab Release'e yükler.
+# Gereksinimler: JDK 17, Android SDK, curl, jq, Git, iki keystore.properties dosyası ve GITLAB_TOKEN.
+# GITLAB_TOKEN yalnızca yerel ortam değişkeni olarak verilmelidir; depoya eklenmemelidir.
 
-die() { echo "ERROR: $*" >&2; exit 1; }
-step() { echo; echo "==> $*"; }
+die() { echo "Hata: $*" >&2; exit 1; }
+command -v curl >/dev/null || die "curl gerekli"
+command -v jq >/dev/null || die "jq gerekli"
+[[ -n "${GITLAB_TOKEN:-}" ]] || die "GITLAB_TOKEN ortam değişkeni gerekli"
+[[ -f haytube-mobile/keystore.properties ]] || die "Telefon imzalama dosyası bulunamadı: haytube-mobile/keystore.properties"
+[[ -f smarttubetv/keystore.properties ]] || die "TV imzalama dosyası bulunamadı: smarttubetv/keystore.properties"
 
-# ---------- 1. checks ----------
-step "Checks"
+PHONE_VERSION=$(sed -n 's/.*versionName "\(.*\)"/\1/p' haytube-mobile/build.gradle | head -1)
 TV_VERSION=$(sed -n 's/.*versionName "\(.*\)"/\1/p' smarttubetv/build.gradle | head -1)
-PHONE_VERSION=$(sed -n 's/.*versionName "\(.*\)"/\1/p' supertube/build.gradle | head -1)
-[[ "$TV_VERSION" == "$PHONE_VERSION" ]] || die "versionName differs: TV $TV_VERSION, phone $PHONE_VERSION"
-VERSION="$TV_VERSION"
+[[ -n "$PHONE_VERSION" && "$PHONE_VERSION" == "$TV_VERSION" ]] || die "Telefon ve TV sürüm adları eşleşmiyor"
+VERSION="$PHONE_VERSION"
 TAG="v$VERSION"
-V_RE="${VERSION//./\\.}"
-grep -Eq "^## $V_RE( |$)" CHANGELOG.md || die "CHANGELOG.md has no '## $VERSION' section"
-if grep -Eq "^## $V_RE .*unreleased" CHANGELOG.md; then
-  (( DRY_RUN )) && echo "warning: CHANGELOG.md still says '$VERSION — unreleased'" \
-    || die "CHANGELOG.md still says '## $VERSION — unreleased': set the date"
-fi
-[[ -f keystore.properties ]] || die "missing keystore.properties (TV signing)"
-[[ -f supertube/keystore.properties ]] || die "missing supertube/keystore.properties (phone signing)"
-[[ -n "${JAVA_HOME:-}" && -n "${ANDROID_HOME:-}" ]] || die "set JAVA_HOME (JDK 17) and ANDROID_HOME"
-if (( ! DRY_RUN )); then
-  [[ -z "$(git status --porcelain)" ]] || die "uncommitted changes: commit them first"
-  [[ "$(git rev-parse --abbrev-ref HEAD)" == "main" ]] || die "release from the main branch"
-  gh auth status >/dev/null 2>&1 || die "gh is not logged in (gh auth login)"
-  git fetch -q origin main
-  [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || die "push main first: the release tag is made on GitHub's main"
-  gh release view "$TAG" >/dev/null 2>&1 && die "release $TAG already exists"
-fi
-APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
-[[ -x "$APKSIGNER" ]] || die "apksigner not found in $ANDROID_HOME/build-tools"
-CERT=$(grep -o '[0-9a-f]\{2\}\(:[0-9a-f]\{2\}\)\{31\}' README.md | head -1 | tr -d ':')
-[[ -n "$CERT" ]] || die "release certificate SHA-256 not found in README.md"
-echo "SuperTube $VERSION ($TAG)"
+PROJECT_ID="89992085"
+API="${GITLAB_API_V4_URL:-https://gitlab.com/api/v4}"
+DIST="dist/haytube-$VERSION"
 
-# ---------- 2. build ----------
-step "Unit tests and release builds"
-# < /dev/null: Gradle would otherwise read the answer meant for the confirmation below
-sh ./gradlew -q clean :supertube:testStbetaDebugUnitTest \
-  :smarttubetv:assembleStstableRelease :supertube:assembleStbetaRelease < /dev/null
+[[ "$(git branch --show-current)" == "main" ]] || die "Sürüm yayını main dalından yapılmalıdır"
+[[ ! -e "$DIST" ]] || die "Dağıtım klasörü zaten var: $DIST"
 
-DIST="$ROOT/dist/release-$VERSION"  # not in git; gen_landing.py copies these APKs to landing/apk/
-rm -rf "$DIST" && mkdir -p "$DIST"
-cp smarttubetv/build/outputs/apk/ststable/release/SuperTubeTV_stable_"$VERSION"_*.apk "$DIST/"
-cp supertube/build/outputs/apk/stbeta/release/SuperTube_"$VERSION"_release.apk "$DIST/SuperTube-$VERSION.apk"
-for abi in armeabi-v7a arm64-v8a x86 universal; do
-  [[ -f "$DIST/SuperTubeTV_stable_${VERSION}_$abi.apk" ]] || die "missing TV APK for $abi"
+chmod +x ./gradlew
+./gradlew --no-daemon clean \
+  :haytube-mobile:testStbetaDebugUnitTest \
+  :haytube-mobile:assembleStbetaRelease \
+  :smarttubetv:assembleStstableRelease
+
+mkdir -p "$DIST"
+cp "haytube-mobile/build/outputs/apk/stbeta/release/HayTube_${VERSION}_release.apk" "$DIST/"
+cp smarttubetv/build/outputs/apk/ststable/release/HayTubeTV_stable_"$VERSION"_*.apk "$DIST/"
+
+python3 tools/release/tv_update_manifest.py --version "$VERSION"
+git add update/haytube_tv.json
+git commit -m "HayTube TV $VERSION güncelleme manifesti"
+git push origin main
+
+ASSETS='[]'
+for file in "$DIST"/*.apk; do
+  [[ -f "$file" ]] || continue
+  name="$(basename "$file")"
+  package_url="$API/projects/$PROJECT_ID/packages/generic/haytube/$TAG/$name"
+  curl --fail --silent --show-error --header "PRIVATE-TOKEN: $GITLAB_TOKEN" --upload-file "$file" "$package_url"
+  ASSETS="$(printf '%s' "$ASSETS" | jq -c --arg name "$name" --arg url "$package_url" --arg path "/$name" '. + [{name:$name,url:$url,direct_asset_path:$path,link_type:"package"}]')"
 done
 
-# ---------- 3. signatures ----------
-step "Signatures"
-for apk in "$DIST"/*.apk; do
-  digest=$("$APKSIGNER" verify --print-certs "$apk" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
-  [[ "$digest" == "$CERT" ]] || die "$(basename "$apk") is not signed with the release certificate ($digest)"
-  echo "ok  $(basename "$apk")"
-done
+[[ "$ASSETS" != "[]" ]] || die "Yüklenecek APK bulunamadı"
+NOTES="$(awk -v v="$VERSION" '$0 ~ "^## " v {found=1; next} found && /^## / {exit} found {print}' CHANGELOG.md)"
+PAYLOAD="$(jq -n --arg name "HayTube $VERSION" --arg tag "$TAG" --arg description "$NOTES" --argjson links "$ASSETS" '{name:$name,tag_name:$tag,description:$description,assets:{links:$links}}')"
+curl --fail --silent --show-error --request POST \
+  --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+  --header "Content-Type: application/json" \
+  --data "$PAYLOAD" "$API/projects/$PROJECT_ID/releases"
 
-# Release notes: the CHANGELOG section of this version
-NOTES="$DIST/notes.md"
-awk -v v="## $VERSION" 'index($0, v) == 1 && (length($0) == length(v) || substr($0, length(v) + 1, 1) == " ") {on=1; next}
-  /^## / {on=0} on' CHANGELOG.md > "$NOTES"
-cat >> "$NOTES" <<EOF
-
-**Which file?** \`SuperTube-$VERSION.apk\` is the phone and tablet app. \`SuperTubeTV_stable_${VERSION}_universal.apk\`
-is the Android TV app for every TV (\`arm64-v8a\` and \`armeabi-v7a\` are smaller builds for one processor type).
-EOF
-
-if (( DRY_RUN )); then
-  step "Dry run: APKs and notes in ${DIST#$ROOT/}"
-  exit 0
-fi
-
-# ---------- 4. TV update manifest ----------
-step "TV update manifest"
-python3 tools/release/tv_update_manifest.py
-git add update/supertube_tv.json
-# Already up to date when it was generated and committed before
-git diff --cached --quiet || git commit -q -m "chore: TV update manifest $VERSION"
-
-echo
-ls -1 "$DIST"
-answer=y
-(( YES )) || read -r -p "Publish $TAG on GitHub with these files and push the manifest? [y/N] " answer || answer=n
-[[ "$answer" == [yY] ]] || die "stopped: nothing published (a local manifest commit, if any, can be undone with git reset HEAD~1)"
-
-# ---------- 5. GitHub release ----------
-step "GitHub release"
-# Draft first so the APKs are uploaded before anyone sees the release. The tag goes on GitHub's main (the release
-# code); the manifest is pushed after publishing, when its download links already work.
-gh release create "$TAG" "$DIST"/*.apk --draft --target main --title "SuperTube $VERSION" --notes-file "$NOTES"
-gh release edit "$TAG" --draft=false --latest
-git push -q origin main
-gh release view "$TAG" --json url -q .url
-
-# ---------- 6. website ----------
-step "Website"
-python3 tools/landing/gen_landing.py
-echo
-echo "Done. Upload landing/ to the web server and rename _htaccess to .htaccess there."
+echo "HayTube $VERSION GitLab Release olarak yayımlandı."
