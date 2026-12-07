@@ -1,26 +1,36 @@
 # HayTube
 
-![HayTube logosu](haytube-mobile/src/main/res/drawable-nodpi/haytube_logo.webp)
+<p align="center">
+  <img src="images/haytube_logo.webp" width="150" alt="HayTube logosu">
+</p>
 
-**HayTube**, Android telefon, tablet ve Android TV için geliştirilen yerel, özelleştirilebilir video deneyimidir. Telefon/tablet ve TV için ayrı arayüzler kullanır; tarayıcı veya WebView kabuğu değildir.
+<h1 align="center">HayTube</h1>
+<p align="center"><strong>Android telefon, tablet ve Android TV için yerel video uygulaması.</strong></p>
 
-## HayTube deneyimi
+HayTube; dokunmatik cihazlar ve televizyonlar için ayrı, yerel Android arayüzleri sunan bağımsız bir video deneyimidir. Tarayıcı, web uygulaması veya WebView kabuğu değildir.
 
-HayTube; Vanced döneminin sevilen koyu, sade ve içerik odaklı video arayüzü yaklaşımından esinlenir. Kendine ait HayTube marka kimliği, kırmızı vurgu rengi ve cihaz türüne uyarlanan gezinme düzeniyle geliştirilir. Herhangi bir resmî YouTube/Vanced uygulaması değildir.
+## Proje
 
-- **Telefon ve tablet:** Dokunmatik kullanım, alt gezinme, uyarlanabilir ızgara/liste/kompakt/karusel akışları ve mini oynatıcı.
-- **Android TV:** Büyük ekran, uzaktan kumanda ve D-pad odaklı gezinme.
-- **Oynatma:** Arka planda ses, resim içinde resim, oynatma hızı, kalite, kodek, altyazı, ses ve görüntü seçenekleri.
-- **İçerik:** Arama, ana akış, abonelikler, geçmiş, oynatma listeleri, favoriler ve kanal grupları.
-- **Ek araçlar:** SponsorBlock, DeArrow, indirme yöneticisi, çevrimdışı oynatıcı ve yedekleme.
-- **Güncellemeler:** Uygulama içi sürüm denetimi ve GitLab sürüm paketleri.
+- **Telefon ve tablet:** Compose tabanlı dokunmatik arayüz, uyarlanabilir akış, arama, abonelikler, kitaplık ve mini oynatıcı.
+- **Android TV:** Uzaktan kumanda ve D-pad odaklı büyük ekran arayüzü.
+- **Oynatıcı:** Kalite, oynatma hızı, altyazı, ses seçenekleri, arka plan oynatma ve resim içinde resim.
+- **İçerik özellikleri:** Ana sayfa akışı, Shorts, abonelikler, geçmiş, oynatma listeleri ve kanal sayfaları.
+- **Ek özellikler:** SponsorBlock, DeArrow, indirme ve çevrimdışı oynatma gibi desteklenen araçlar.
+- **Marka:** Uygulama adı, simgeler, görseller ve kullanıcıya görünen metinlerde HayTube kimliği kullanılır.
 
-## Marka ve tasarım ilkeleri
+## Kaynak kodu
 
-- Uygulama adı ve kullanıcıya görünen marka: **HayTube**.
-- Uygulama simgesi, açılış/karşılama görselleri, Hakkında ekranı ve mağaza varlıkları HayTube kimliğini kullanır.
-- Koyu görünümde derin siyah arka planlar, okunaklı yüzey katmanları ve HayTube kırmızısı vurgu rengi kullanılır.
-- Telefon, tablet ve TV düzenleri kendi kullanım biçimlerine göre uyarlanır.
+Aktif HayTube geliştirme çalışmaları bu daldadır:
+
+- [HayTube geliştirme dalını görüntüle](https://gitlab.com/paketlemesistemleri/hay-tube/-/tree/haytube-adaptation)
+- [Değişiklikleri ve geliştirme geçmişini görüntüle](https://gitlab.com/paketlemesistemleri/hay-tube/-/commits/haytube-adaptation)
+
+## Uygulama paketleri
+
+| Platform | Paket kimliği |
+| --- | --- |
+| Android telefon / tablet | `com.haytube.app` |
+| Android TV | `com.haytube.tv` |
 
 ## Derleme
 
@@ -29,6 +39,7 @@ Gereksinimler: JDK 17, Android SDK ve alt modüller.
 ```bash
 git clone --recurse-submodules https://gitlab.com/paketlemesistemleri/hay-tube.git
 cd hay-tube
+git checkout haytube-adaptation
 
 # Telefon ve tablet
 ./gradlew :haytube-mobile:assembleStbetaDebug
@@ -37,15 +48,8 @@ cd hay-tube
 ./gradlew :smarttubetv:assembleStstableDebug
 ```
 
-GitLab CI, telefon/tablet ve Android TV APK'larını ayrı işler olarak derler.
+## Lisans ve katkılar
 
-## Paket kimlikleri
+HayTube, açık kaynak bileşenler ve üçüncü taraf projeler üzerine kuruludur. Orijinal geliştiricilerin telif bildirimleri, lisans dosyaları ve katkı koşulları korunur. Ayrıntılar için `LICENSE`, `.reuse/dep5` ve alt modüllerdeki lisans bildirimlerini inceleyin.
 
-- Telefon/tablet: `com.haytube.app`
-- Android TV: `com.haytube.tv`
-
-## Lisans ve kaynak katkıları
-
-HayTube, açık kaynak projeler ve üçüncü taraf bileşenler üzerine kuruludur. Temel kod tabanına, katkı sahiplerine ve bağımlılıklara ait telif bildirimleri ile lisans koşulları korunur. Ayrıntılar için `LICENSE`, `.reuse/dep5` ve ilgili bileşenlerin lisans dosyalarına bakın.
-
-YouTube, Google ve Android ilgili hak sahiplerinin ticari markalarıdır. HayTube, Google veya YouTube tarafından desteklenmez ya da yayımlanmaz.
+HayTube, Google veya YouTube tarafından yayımlanan ya da desteklenen resmî bir uygulama değildir. YouTube, Google ve Android ilgili hak sahiplerinin ticari markalarıdır.
