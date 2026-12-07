@@ -165,4 +165,9 @@
     </plurals>
     <!-- Long press menu: same option as the TV, phone wording -->
     <string name="add_to_subscriptions_group">Gruba ekle</string>
+    <string name="mobile_subtitle_appearance">Altyazı görünümü</string>
+    <string name="mobile_subtitle_appearance_desc">Yazı boyutunu, ekrandaki konumunu ve stilini ayarlayın</string>
+    <string name="mobile_subtitle_size">Yazı boyutu · %1$d</string>
+    <string name="mobile_subtitle_position">Ekran altından uzaklık · %1$d%%</string>
+    <string name="mobile_subtitle_style">Altyazı stili</string>
 </resources>
