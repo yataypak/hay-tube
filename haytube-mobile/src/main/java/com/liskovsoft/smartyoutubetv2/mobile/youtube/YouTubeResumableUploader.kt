@@ -109,7 +109,7 @@ class YouTubeResumableUploader(
                     if (accepted !in 0L..total) {
                         throw IllegalStateException("YouTube geçersiz yükleme konumu bildirdi.")
                     }
-                    if (accepted == uploaded && response.rangeHeader != null) {
+                    if (accepted <= uploaded) {
                         if (++consecutiveRetries > MAX_RETRIES) {
                             throw IllegalStateException("YouTube yüklemeyi ilerletmedi. Daha sonra tekrar deneyin.")
                         }
@@ -279,7 +279,7 @@ class YouTubeResumableUploader(
 
     private fun validateSessionUrl(sessionUrl: String) {
         val parsed = URL(sessionUrl)
-        require(parsed.protocol == "https" && parsed.host.endsWith("googleapis.com")) {
+        require(parsed.protocol == "https" && (parsed.host == "googleapis.com" || parsed.host.endsWith(".googleapis.com"))) {
             "Güvenli olmayan YouTube yükleme oturumu adresi."
         }
     }
