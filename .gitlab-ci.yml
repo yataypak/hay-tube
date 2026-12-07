@@ -1,6 +1,5 @@
 stages:
   - derleme
-  - yayin
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
@@ -17,14 +16,14 @@ default:
 telefon_tablet:
   stage: derleme
   script:
-    - ./gradlew --no-daemon :supertube:testStbetaDebugUnitTest :supertube:assembleStbetaDebug
+    - ./gradlew --no-daemon :haytube-mobile:testStbetaDebugUnitTest :haytube-mobile:assembleStbetaDebug
   artifacts:
     when: always
     expire_in: 30 days
     paths:
-      - supertube/build/outputs/apk/stbeta/debug/*.apk
-      - supertube/build/reports/tests/
-      - supertube/build/reports/
+      - haytube-mobile/build/outputs/apk/stbeta/debug/*.apk
+      - haytube-mobile/build/reports/tests/
+      - haytube-mobile/build/reports/
 
 android_tv:
   stage: derleme

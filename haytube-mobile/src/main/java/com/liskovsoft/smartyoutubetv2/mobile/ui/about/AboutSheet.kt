@@ -102,11 +102,11 @@ fun AboutSheet(onDismiss: () -> Unit) {
 
             Header(stringResource(R.string.mobile_about_authors))
             ListItem(
-                modifier = Modifier.clickable { openUrl(context, "https://github.com/jgestal") },
+                modifier = Modifier.clickable { openUrl(context, "https://gitlab.com/paketlemesistemleri/hay-tube") },
                 colors = transparent,
                 leadingContent = { Icon(Icons.Outlined.Person, null) },
-                headlineContent = { Text("Juan Gestal") },
-                supportingContent = { Text(stringResource(R.string.mobile_about_supertube_role)) },
+                headlineContent = { Text("HayTube") },
+                supportingContent = { Text(stringResource(R.string.mobile_about_haytube_role)) },
             )
             ListItem(
                 modifier = Modifier.clickable { openUrl(context, SMARTTUBE_REPO) },
@@ -156,7 +156,7 @@ fun AboutSheet(onDismiss: () -> Unit) {
     }
 
     if (showLicense) {
-        val text = remember { context.resources.openRawResource(R.raw.supertube_license).bufferedReader().use { it.readText() } }
+        val text = remember { context.resources.openRawResource(R.raw.haytube_license).bufferedReader().use { it.readText() } }
         AlertDialog(
             onDismissRequest = { showLicense = false },
             confirmButton = { TextButton(onClick = { showLicense = false }) { Text(stringResource(R.string.mobile_close)) } },

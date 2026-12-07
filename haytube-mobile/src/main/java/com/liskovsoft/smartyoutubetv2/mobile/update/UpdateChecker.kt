@@ -56,7 +56,7 @@ object UpdateChecker {
 
     private fun fetchLatest(): Release? {
         val connection = (URL(LATEST_RELEASE).openConnection() as HttpURLConnection).apply {
-            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("Accept", "application/json")
             connectTimeout = 10_000
             readTimeout = 10_000
         }

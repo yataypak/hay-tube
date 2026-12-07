@@ -29,7 +29,7 @@ git clone --recurse-submodules https://gitlab.com/paketlemesistemleri/hay-tube.g
 cd hay-tube
 
 # Telefon ve tablet
-./gradlew :supertube:assembleStbetaDebug
+./gradlew :haytube-mobile:assembleStbetaDebug
 
 # Android TV
 ./gradlew :smarttubetv:assembleStstableDebug
