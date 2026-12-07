@@ -45,7 +45,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.playback.PlaybackCommands
 import com.liskovsoft.smartyoutubetv2.mobile.playback.PlaybackMediaSession
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.ScreenActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.components.NavButtonsSafeArea
-import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.SuperTubeTheme
+import com.liskovsoft.smartyoutubetv2.mobile.ui.theme.HayTubeTheme
 import java.io.InputStream
 
 /**
@@ -113,7 +113,7 @@ class PlaybackActivity : ScreenActivity(), PlaybackView {
         presenter.setView(this)
 
         setContent {
-            SuperTubeTheme(darkTheme = true) {
+            HayTubeTheme(darkTheme = true) {
                 NavButtonsSafeArea(color = Color.Black) {
                     PlaybackScreen(
                         state = state,
