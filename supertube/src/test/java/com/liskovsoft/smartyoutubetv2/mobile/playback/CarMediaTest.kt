@@ -15,7 +15,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  * service must hand the car the session the player plugs into.
  */
 class CarMediaTest {
-    private val ownPackage = "es.gestal.supertube"
+    private val ownPackage = "com.haytube.app"
 
     // The app tells Android Auto it's a media app
 
