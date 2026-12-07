@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Writes update/supertube_tv.json, the manifest the TV app (stable build) reads to find updates.
+"""Writes update/haytube_tv.json, the manifest the TV app (stable build) reads to find updates.
 
 The TV app inherits the SmartTube update checker (SharedModules/appupdatechecker2): it compares its versionCode with
 the manifest, shows the changelog and downloads the APK for the device ABI. Run this when publishing a release, after
 setting versionName/versionCode in smarttubetv/build.gradle and writing the CHANGELOG.md section, then commit the JSON
-and attach the TV APKs (SuperTubeTV_stable_<version>_<abi>.apk) to the GitHub release v<version>.
+and attach the TV APKs (HayTubeTV_stable_<version>_<abi>.apk) to the GitLab release v<version>.
 
     python3 tools/release/tv_update_manifest.py            # version from smarttubetv/build.gradle
     python3 tools/release/tv_update_manifest.py --check    # only print it
@@ -15,9 +15,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REPO = "https://github.com/jgestal/SuperTube"
+REPO = "https://gitlab.com/paketlemesistemleri/hay-tube"
 ABIS = ["armeabi-v7a", "arm64-v8a", "x86"]  # the splits in smarttubetv/build.gradle
-OUT = ROOT / "update" / "supertube_tv.json"
+OUT = ROOT / "update" / "haytube_tv.json"
 
 
 def gradle_version():
@@ -54,7 +54,7 @@ def main():
     args = parser.parse_args()
 
     name, code = gradle_version()
-    base = f"{REPO}/releases/download/v{name}/SuperTubeTV_stable_{name}"
+    base = f"{REPO}/-/releases/v{name}/downloads/HayTubeTV_stable_{name}"
     package = {f"downloadUrlList_{abi}": [f"{base}_{abi}.apk"] for abi in ABIS}
     package["downloadUrlList"] = [f"{base}_universal.apk"]
     manifest = {"package": package, name: {"versionCode": code, "changelog": changelog(name)}}

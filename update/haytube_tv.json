@@ -1,0 +1,23 @@
+{
+  "package": {
+    "downloadUrlList_armeabi-v7a": [
+      "https://gitlab.com/paketlemesistemleri/hay-tube/-/releases/v1.0.0/downloads/HayTubeTV_stable_1.0.0_armeabi-v7a.apk"
+    ],
+    "downloadUrlList_arm64-v8a": [
+      "https://gitlab.com/paketlemesistemleri/hay-tube/-/releases/v1.0.0/downloads/HayTubeTV_stable_1.0.0_arm64-v8a.apk"
+    ],
+    "downloadUrlList_x86": [
+      "https://gitlab.com/paketlemesistemleri/hay-tube/-/releases/v1.0.0/downloads/HayTubeTV_stable_1.0.0_x86.apk"
+    ],
+    "downloadUrlList": [
+      "https://gitlab.com/paketlemesistemleri/hay-tube/-/releases/v1.0.0/downloads/HayTubeTV_stable_1.0.0_universal.apk"
+    ]
+  },
+  "1.0.0": {
+    "versionCode": 1,
+    "changelog": [
+      "HayTube Android TV için ilk uyarlanmış sürüm.",
+      "Türkçe HayTube markası ve GitLab üzerinden güncelleme altyapısı."
+    ]
+  }
+}
