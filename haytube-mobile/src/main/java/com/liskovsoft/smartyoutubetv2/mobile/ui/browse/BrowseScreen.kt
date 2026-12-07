@@ -366,6 +366,24 @@ private fun SettingsList(items: List<SettingsItem>) {
     val filteredItems = remember(items, settingsQuery) {
         if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true }
     }
+    val hayTubeOptionsMatch = remember(activity, settingsQuery) {
+        val query = settingsQuery.trim()
+        if (query.isBlank()) {
+            true
+        } else if (activity == null) {
+            false
+        } else {
+            listOfNotNull(
+                R.string.mobile_haytube,
+                R.string.mobile_check_updates,
+                R.string.mobile_wifi_only,
+                R.string.mobile_wifi_only_desc,
+                R.string.mobile_export,
+                R.string.mobile_import,
+                R.string.mobile_open_links,
+            ).any { activity.getString(it).contains(query, ignoreCase = true) }
+        }
+    }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
         item {
@@ -379,7 +397,7 @@ private fun SettingsList(items: List<SettingsItem>) {
             )
         }
         // HayTube-only options: backup of favorites/settings and updates from the HayTube releases
-        if (activity != null && settingsQuery.isBlank()) {
+        if (activity != null && hayTubeOptionsMatch) {
             item {
                 Text(stringResource(R.string.mobile_haytube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
             }
@@ -441,7 +459,7 @@ private fun SettingsList(items: List<SettingsItem>) {
             item { ListItem(modifier = Modifier.clickable { activity.importData() }, headlineContent = { Text(stringResource(R.string.mobile_import)) }, leadingContent = { Icon(Icons.Outlined.FileDownload, null) }) }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         }
-        if (filteredItems.isEmpty()) {
+        if (filteredItems.isEmpty() && !hayTubeOptionsMatch) {
             item {
                 Text(
                     stringResource(R.string.mobile_settings_no_results),
