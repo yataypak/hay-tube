@@ -6,7 +6,7 @@
 
 ## In short
 
-The HayTube apps (`es.gestal.supertube` for phones and tablets, `es.gestal.supertube.tv` for
+The HayTube apps (`com.haytube.app` for phones and tablets, `com.haytube.tv` for
 Android TV) and this website **don't collect any personal data for the developer**. There are no HayTube
 accounts, no analytics, no advertising and no crash reports. HayTube has no server of its own.
 

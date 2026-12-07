@@ -1,5 +1,5 @@
 <resources translatable="false">
     <string name="search_label">HayTube</string>
     <string name="settings_description">HayTube Videos</string>
-    <string name="search_authority">es.gestal.supertube.tv.fdroid.search_provider</string>
+    <string name="search_authority">com.haytube.tv.fdroid.search_provider</string>
 </resources>
