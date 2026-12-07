@@ -367,6 +367,7 @@ private fun SettingsList(items: List<SettingsItem>) {
     val activity = LocalContext.current as? BrowseActivity
     var showAbout by remember { mutableStateOf(false) }
     var showSubtitleAppearance by remember { mutableStateOf(false) }
+    var showAudioLanguageDialog by remember { mutableStateOf(false) }
     var settingsQuery by rememberSaveable { mutableStateOf("") }
     val filteredItems = remember(items, settingsQuery) {
         if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true }
@@ -393,6 +394,7 @@ private fun SettingsList(items: List<SettingsItem>) {
     }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
     if (showSubtitleAppearance) SubtitleAppearanceDialog(onDismiss = { showSubtitleAppearance = false })
+    if (showAudioLanguageDialog) AudioLanguageDialog(onDismiss = { showAudioLanguageDialog = false })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
         item {
             OutlinedTextField(
@@ -417,7 +419,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         if (audioOptionsMatch) {
             item {
                 ListItem(
-                    modifier = Modifier.clickable { showSubtitleAppearance = true },
+                    modifier = Modifier.clickable { showAudioLanguageDialog = true },
                     headlineContent = { Text(stringResource(R.string.mobile_audio_language)) },
                     supportingContent = { Text(stringResource(R.string.mobile_audio_language_desc)) },
                     leadingContent = { Icon(Icons.Outlined.Language, null) },
@@ -524,22 +526,7 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
     val styles = playerData.subtitleStyles
     var selectedStyle by remember { mutableStateOf(playerData.subtitleStyle) }
     var audioDelayMs by remember { mutableStateOf(playerData.getAudioDelayMs().toFloat().coerceIn(-5000f, 5000f)) }
-    var showAudioLanguagePicker by remember { mutableStateOf(false) }
-    var selectedAudioLanguage by remember { mutableStateOf(playerData.audioLanguage) }
-    val audioLanguages = remember {
-        val available = java.util.Locale.getAvailableLocales()
-            .filter { it.language.isNotBlank() }
-            .distinctBy { it.language.lowercase() }
-        val availableByCode = available.associateBy { it.language.lowercase() }
-        val recent = playerData.lastAudioLanguages
-            .filter { it.isNotBlank() }
-            .distinct()
-            .map { code -> availableByCode[code.lowercase()] ?: java.util.Locale(code) }
-        val recentCodes = recent.map { it.language.lowercase() }.toSet()
-        recent + available
-            .filterNot { it.language.lowercase() in recentCodes }
-            .sortedBy { it.getDisplayLanguage(java.util.Locale.getDefault()) }
-    }
+
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -560,17 +547,6 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
                     onValueChangeFinished = { playerData.setSubtitlePosition(subtitlePosition) },
                     valueRange = 0f..0.3f,
                 )
-                Text(stringResource(R.string.mobile_audio_language), style = MaterialTheme.typography.titleSmall)
-                val currentAudioLanguage = if (selectedAudioLanguage.isBlank()) {
-                    stringResource(R.string.mobile_audio_language_original)
-                } else {
-                    audioLanguages.firstOrNull { it.language.equals(selectedAudioLanguage, ignoreCase = true) }
-                        ?.getDisplayLanguage(java.util.Locale.getDefault()) ?: selectedAudioLanguage.uppercase()
-                }
-                FilledTonalButton(onClick = { showAudioLanguagePicker = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(currentAudioLanguage)
-                }
-                Text(stringResource(R.string.mobile_audio_language_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.mobile_audio_sync), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.mobile_audio_sync_value, audioDelayMs.toInt()), style = MaterialTheme.typography.bodyMedium)
                 Slider(
@@ -601,42 +577,58 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mobile_close)) } },
     )
-    if (showAudioLanguagePicker) {
-        AlertDialog(
-            onDismissRequest = { showAudioLanguagePicker = false },
-            title = { Text(stringResource(R.string.mobile_audio_language)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    TextButton(
-                        onClick = {
-                            playerData.setAudioLanguage("")
-                            selectedAudioLanguage = ""
-                            showAudioLanguagePicker = false
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.mobile_audio_language_original), color = if (selectedAudioLanguage.isBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                    }
-                    audioLanguages.forEach { locale ->
-                        TextButton(
-                            onClick = {
-                                playerData.setAudioLanguage(locale.language.lowercase())
-                                selectedAudioLanguage = locale.language.lowercase()
-                                showAudioLanguagePicker = false
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                locale.getDisplayLanguage(java.util.Locale.getDefault()),
-                                color = if (locale.language.equals(selectedAudioLanguage, ignoreCase = true)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+}
+
+
+@Composable
+private fun AudioLanguageDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val playerData = remember(context) { PlayerData.instance(context) }
+    val selectedLanguage = playerData.audioLanguage
+    val audioLanguages = remember {
+        val available = java.util.Locale.getAvailableLocales()
+            .filter { it.language.isNotBlank() }
+            .distinctBy { it.language.lowercase() }
+        val availableByCode = available.associateBy { it.language.lowercase() }
+        val recent = playerData.lastAudioLanguages
+            .filter { it.isNotBlank() }
+            .distinct()
+            .map { code -> availableByCode[code.lowercase()] ?: java.util.Locale(code) }
+        val recentCodes = recent.map { it.language.lowercase() }.toSet()
+        recent + available
+            .filterNot { it.language.lowercase() in recentCodes }
+            .sortedBy { it.getDisplayLanguage(java.util.Locale.getDefault()) }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.mobile_audio_language)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                TextButton(onClick = {
+                    playerData.setAudioLanguage("")
+                    onDismiss()
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.mobile_audio_language_original),
+                        color = if (selectedLanguage.isBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                audioLanguages.forEach { locale ->
+                    TextButton(onClick = {
+                        playerData.setAudioLanguage(locale.language.lowercase())
+                        onDismiss()
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            locale.getDisplayLanguage(java.util.Locale.getDefault()),
+                            color = if (locale.language.equals(selectedLanguage, ignoreCase = true)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = { showAudioLanguagePicker = false }) { Text(stringResource(R.string.mobile_close)) } },
-        )
-    }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mobile_close)) } },
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
