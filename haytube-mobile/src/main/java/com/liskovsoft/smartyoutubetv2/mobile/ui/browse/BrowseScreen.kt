@@ -476,7 +476,7 @@ private fun SettingsList(items: List<SettingsItem>) {
             item { ListItem(modifier = Modifier.clickable { activity.importData() }, headlineContent = { Text(stringResource(R.string.mobile_import)) }, leadingContent = { Icon(Icons.Outlined.FileDownload, null) }) }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         }
-        if (filteredItems.isEmpty() && !hayTubeOptionsMatch) {
+        if (filteredItems.isEmpty() && !hayTubeOptionsMatch && !subtitleOptionsMatch) {
             item {
                 Text(
                     stringResource(R.string.mobile_settings_no_results),
