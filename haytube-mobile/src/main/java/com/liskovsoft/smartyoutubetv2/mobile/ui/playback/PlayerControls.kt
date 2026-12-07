@@ -101,6 +101,18 @@ internal fun PlayerControls(
                 Icon(if (state.buttonState(ccId) == PlayerUI.BUTTON_ON) Icons.Default.ClosedCaption else Icons.Outlined.ClosedCaptionOff, null, tint = Color.White)
             }
             val hqId = CommonR.id.lb_control_high_quality
+            // Show the active stream information when the shared player reports it.
+            // The quality button still opens the original track selector.
+            state.qualityInfo?.takeIf { it.isNotBlank() }?.let { quality ->
+                Text(
+                    text = quality,
+                    color = Color.White.copy(alpha = 0.88f),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
             IconButton(onClick = { presenter.onButtonClicked(hqId, state.buttonState(hqId)) }) {
                 Icon(Icons.Outlined.Settings, stringResource(R.string.mobile_quality), tint = Color.White)
             }
