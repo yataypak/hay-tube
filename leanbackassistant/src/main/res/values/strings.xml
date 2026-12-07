@@ -3,8 +3,8 @@
     <string translatable="false" name="search_authority">es.gestal.supertube.tv</string>
 
     <string name="search_hint">Search for Videos</string>
-    <string name="search_label">SuperTube</string>
-    <string name="settings_description">SuperTube Videos</string>
+    <string name="search_label">HayTube</string>
+    <string name="settings_description">HayTube Videos</string>
     <string name="cant_play_video">Can\'t play this video</string>
     <string name="header_subscriptions">Subscriptions</string>
     <string name="header_history">History</string>
