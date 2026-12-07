@@ -191,8 +191,8 @@ fun BrowseScreen(
                 item(
                     selected = currentDestination == MORE_DESTINATION,
                     onClick = onShowMore,
-                    icon = { Icon(Icons.Default.Menu, contentDescription = null) },
-                    label = { NavLabel(stringResource(R.string.mobile_more)) },
+                    icon = { Icon(Icons.Outlined.VideoLibrary, contentDescription = null) },
+                    label = { NavLabel(stringResource(R.string.mobile_library)) },
                 )
             }
         ) {
@@ -213,7 +213,7 @@ fun BrowseScreen(
                         },
                         title = {
                             val title = when {
-                                state.isMoreListShown -> stringResource(R.string.mobile_more)
+                                state.isMoreListShown -> stringResource(R.string.mobile_library)
                                 inSecondarySection -> selected?.title ?: ""
                                 else -> stringResource(R.string.mobile_app_name)
                             }
