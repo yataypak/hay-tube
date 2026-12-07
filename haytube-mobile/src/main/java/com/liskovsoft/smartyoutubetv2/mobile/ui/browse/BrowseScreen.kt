@@ -527,9 +527,17 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
     var showAudioLanguagePicker by remember { mutableStateOf(false) }
     var selectedAudioLanguage by remember { mutableStateOf(playerData.audioLanguage) }
     val audioLanguages = remember {
-        java.util.Locale.getAvailableLocales()
+        val available = java.util.Locale.getAvailableLocales()
             .filter { it.language.isNotBlank() }
             .distinctBy { it.language.lowercase() }
+        val availableByCode = available.associateBy { it.language.lowercase() }
+        val recent = playerData.lastAudioLanguages
+            .filter { it.isNotBlank() }
+            .distinct()
+            .map { code -> availableByCode[code.lowercase()] ?: java.util.Locale(code) }
+        val recentCodes = recent.map { it.language.lowercase() }.toSet()
+        recent + available
+            .filterNot { it.language.lowercase() in recentCodes }
             .sortedBy { it.getDisplayLanguage(java.util.Locale.getDefault()) }
     }
 
