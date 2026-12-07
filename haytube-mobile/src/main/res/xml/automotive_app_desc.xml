@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SuperTube in Android Auto: a media app (see CarMediaService) -->
+<!-- HayTube in Android Auto: a media app (see CarMediaService) -->
 <automotiveApp>
     <uses name="media" />
 </automotiveApp>

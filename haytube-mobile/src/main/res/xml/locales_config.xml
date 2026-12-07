@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Languages of the SuperTube interface: lets users pick one per app in the system settings (Android 13+) -->
+<!-- Languages of the HayTube interface: lets users pick one per app in the system settings (Android 13+) -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="ar" />
