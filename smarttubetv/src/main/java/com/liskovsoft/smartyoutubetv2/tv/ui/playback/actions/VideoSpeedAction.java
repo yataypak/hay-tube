@@ -13,4 +13,7 @@ public class VideoSpeedAction extends TwoStateAction {
         labels[INDEX_ON] = context.getString(R.string.action_video_speed);
         setLabels(labels);
     }
+    public void setSpeedLabel(String label) {
+        setLabels(new String[] { label, label });
+    }
 }
