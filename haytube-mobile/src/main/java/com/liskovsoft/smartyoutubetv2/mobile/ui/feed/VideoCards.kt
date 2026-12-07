@@ -177,8 +177,12 @@ fun ShortsCard(video: Video, actions: VideoActions, modifier: Modifier = Modifie
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val author = video.getAuthor()
-                if (!author.isNullOrBlank()) {
+                val metadata = video.getSecondTitle()?.toString()?.takeIf { it.isNotBlank() }
+                // getAuthor() may fall back to secondTitle; avoid rendering the same text twice.
+                val author = video.getAuthor()?.takeIf {
+                    it.isNotBlank() && !it.equals(metadata, ignoreCase = true)
+                }
+                if (author != null) {
                     Text(
                         text = if (author.startsWith("@")) author else "@$author",
                         color = Color.White.copy(alpha = 0.9f),
@@ -187,8 +191,7 @@ fun ShortsCard(video: Video, actions: VideoActions, modifier: Modifier = Modifie
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                val metadata = video.getSecondTitle()?.toString()
-                if (!metadata.isNullOrBlank()) {
+                if (metadata != null) {
                     Text(
                         text = metadata,
                         color = Color.White.copy(alpha = 0.76f),
