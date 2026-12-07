@@ -127,7 +127,7 @@
     <string name="mobile_download_status_waiting_wifi">Waiting for Wi‑Fi…</string>
     <string name="mobile_widget_title">HayTube · Favorites</string>
     <string name="mobile_widget_description">Your favorite videos, one tap away</string>
-    <string name="mobile_about_tagline">Ad-free YouTube client for phones and tablets</string>
+    <string name="mobile_about_tagline">Android 8 ve üzeri telefon, tablet ve Android TV cihazları için HayTube</string>
     <string name="mobile_about_authors">Authors</string>
     <string name="mobile_about_haytube_role">HayTube: mobile app, interface and new features</string>
     <string name="mobile_about_smarttube_role">SmartTube: original app and YouTube engine</string>
