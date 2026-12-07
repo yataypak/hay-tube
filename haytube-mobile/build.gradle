@@ -144,6 +144,8 @@ dependencies {
     implementation 'androidx.activity:activity-compose:1.9.2'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.6'
     implementation 'androidx.core:core-ktx:1.13.1'
+    // Google Identity Services: request YouTube upload permission only when the user starts an upload.
+    implementation 'com.google.android.gms:play-services-auth:22.0.0'
 
     testImplementation 'junit:junit:4.13.2'
     // Real org.json for the JVM unit tests (android.jar only has stubs)
