@@ -160,21 +160,44 @@ fun ShortsCard(video: Video, actions: VideoActions, modifier: Modifier = Modifie
             .videoClickable(video, actions)
     ) {
         RemoteImage(video.getCardImageUrl(), Modifier.fillMaxSize(), width = 360, height = 640)
+        FavoriteBadgeButton(video, Modifier.align(Alignment.TopEnd))
         Box(
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
-                .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 8.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f))))
+                .padding(start = 9.dp, end = 9.dp, top = 30.dp, bottom = 10.dp)
         ) {
-            Text(
-                video.getTitle() ?: "",
-                color = Color.White,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    video.getTitle() ?: "",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val author = video.getAuthor()
+                if (!author.isNullOrBlank()) {
+                    Text(
+                        text = if (author.startsWith("@")) author else "@$author",
+                        color = Color.White.copy(alpha = 0.9f),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val metadata = video.getSecondTitle()?.toString()
+                if (!metadata.isNullOrBlank()) {
+                    Text(
+                        text = metadata,
+                        color = Color.White.copy(alpha = 0.76f),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
