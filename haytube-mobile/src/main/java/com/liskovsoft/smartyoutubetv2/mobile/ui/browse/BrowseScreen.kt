@@ -513,6 +513,14 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
     val styles = playerData.subtitleStyles
     var selectedStyle by remember { mutableStateOf(playerData.subtitleStyle) }
     var audioDelayMs by remember { mutableStateOf(playerData.getAudioDelayMs().toFloat().coerceIn(-5000f, 5000f)) }
+    var showAudioLanguagePicker by remember { mutableStateOf(false) }
+    var selectedAudioLanguage by remember { mutableStateOf(playerData.audioLanguage) }
+    val audioLanguages = remember {
+        java.util.Locale.getAvailableLocales()
+            .filter { it.language.isNotBlank() }
+            .distinctBy { it.language.lowercase() }
+            .sortedBy { it.getDisplayLanguage(java.util.Locale.getDefault()) }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -533,6 +541,17 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
                     onValueChangeFinished = { playerData.setSubtitlePosition(subtitlePosition) },
                     valueRange = 0f..0.3f,
                 )
+                Text(stringResource(R.string.mobile_audio_language), style = MaterialTheme.typography.titleSmall)
+                val currentAudioLanguage = if (selectedAudioLanguage.isBlank()) {
+                    stringResource(R.string.mobile_audio_language_original)
+                } else {
+                    audioLanguages.firstOrNull { it.language.equals(selectedAudioLanguage, ignoreCase = true) }
+                        ?.getDisplayLanguage(java.util.Locale.getDefault()) ?: selectedAudioLanguage.uppercase()
+                }
+                FilledTonalButton(onClick = { showAudioLanguagePicker = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(currentAudioLanguage)
+                }
+                Text(stringResource(R.string.mobile_audio_language_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.mobile_audio_sync), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.mobile_audio_sync_value, audioDelayMs.toInt()), style = MaterialTheme.typography.bodyMedium)
                 Slider(
@@ -563,6 +582,42 @@ private fun SubtitleAppearanceDialog(onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mobile_close)) } },
     )
+    if (showAudioLanguagePicker) {
+        AlertDialog(
+            onDismissRequest = { showAudioLanguagePicker = false },
+            title = { Text(stringResource(R.string.mobile_audio_language)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(
+                        onClick = {
+                            playerData.setAudioLanguage("")
+                            selectedAudioLanguage = ""
+                            showAudioLanguagePicker = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.mobile_audio_language_original), color = if (selectedAudioLanguage.isBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                    }
+                    audioLanguages.forEach { locale ->
+                        TextButton(
+                            onClick = {
+                                playerData.setAudioLanguage(locale.language.lowercase())
+                                selectedAudioLanguage = locale.language.lowercase()
+                                showAudioLanguagePicker = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                locale.getDisplayLanguage(java.util.Locale.getDefault()),
+                                color = if (locale.language.equals(selectedAudioLanguage, ignoreCase = true)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showAudioLanguagePicker = false }) { Text(stringResource(R.string.mobile_close)) } },
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
