@@ -55,7 +55,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.BuildConfig
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.update.UpdateChecker
 
-private const val REPO = "https://github.com/jgestal/SuperTube"
+private const val REPO = "https://gitlab.com/paketlemesistemleri/hay-tube"
 private const val SMARTTUBE_REPO = "https://github.com/yuliskov/SmartTube"
 
 private class Library(val name: String, val license: String, val url: String)
@@ -80,7 +80,7 @@ private val LIBRARIES = listOf(
     Library("ProcessPhoenix, DiskLruCache", "Apache 2.0", "https://github.com/JakeWharton/ProcessPhoenix"),
 )
 
-/** SuperTube "About": version, authors, links and open source licenses */
+/** HayTube "Hakkında": version, authors, links and open source licenses */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutSheet(onDismiss: () -> Unit) {
@@ -95,7 +95,7 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 Image(icon, null, Modifier.size(56.dp))
                 Spacer(Modifier.width(16.dp))
                 Column {
-                    Text("SuperTube ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text("HayTube ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.mobile_about_tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -132,7 +132,7 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.clickable { showLicense = true },
                 colors = transparent,
                 leadingContent = { Icon(Icons.Outlined.Description, null) },
-                headlineContent = { Text("SuperTube") },
+                headlineContent = { Text("HayTube") },
                 supportingContent = { Text("MIT · © yuliskov, Juan Gestal") },
             )
             LIBRARIES.forEach { library ->
