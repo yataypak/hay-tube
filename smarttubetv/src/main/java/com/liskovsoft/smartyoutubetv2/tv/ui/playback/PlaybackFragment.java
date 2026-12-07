@@ -1106,6 +1106,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setSpeed(speed);
         // NOTE: Real speed isn't changed immediately, so use supplied speed data
         setButtonState(R.id.action_video_speed, speed != 1.0f ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        if (mPlayerGlue != null) {
+            mPlayerGlue.setSpeedLabel(speed);
+        }
     }
 
     @Override

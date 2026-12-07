@@ -55,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoStatsAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoZoomAction;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -320,6 +321,19 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     public void setButtonState(int buttonId, int buttonState) {
         setActionIndex(mActions.get(buttonId), buttonState);
+    }
+
+    /** Shows the active playback rate in the focused remote-control action label. */
+    public void setSpeedLabel(float speed) {
+        Action action = mActions.get(R.id.action_video_speed);
+        if (!(action instanceof VideoSpeedAction)) {
+            return;
+        }
+
+        String rate = BigDecimal.valueOf(speed).stripTrailingZeros().toPlainString();
+        String label = getContext().getString(R.string.action_video_speed) + " · " + rate + "x";
+        ((VideoSpeedAction) action).setSpeedLabel(label);
+        invalidateUi(action);
     }
 
     public void setChannelIcon(String iconUrl) {
