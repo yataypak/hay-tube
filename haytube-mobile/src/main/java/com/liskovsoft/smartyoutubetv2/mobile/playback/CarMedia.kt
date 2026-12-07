@@ -8,7 +8,7 @@ import androidx.media.MediaBrowserServiceCompat
 
 /**
  * Android Auto gives the playback buttons only to the media apps it knows: the ones with a media browser service
- * and the "media" use in `automotive_app_desc.xml`. Without them SuperTube was a foreign app in the car and the
+ * and the "media" use in `automotive_app_desc.xml`. Without them HayTube was a foreign app in the car and the
  * previous/next buttons were greyed out, whatever the session offered.
  */
 object CarMedia {

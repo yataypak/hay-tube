@@ -11,7 +11,7 @@ import android.os.Build
 import android.provider.Settings
 
 /**
- * Opening YouTube links in SuperTube.
+ * Opening YouTube links in HayTube.
  *
  * The manifest already declares the youtube.com / youtu.be filters, but since Android 12 http(s) links only open
  * in an app that verified the domain (YouTube does, we can't) or that the user enabled by hand in

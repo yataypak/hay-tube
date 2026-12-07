@@ -92,10 +92,10 @@ object ChannelGroupFormats {
 
     private fun field(fields: List<String>, index: Int): String? = fields.getOrNull(index)?.takeIf { it != NULL }
 
-    // ---- Backup zips (SmartTube / SuperTube TV) ----
+    // ---- Backup zips (SmartTube / HayTube TV) ----
 
     /**
-     * Channel groups inside a SmartTube or SuperTube TV backup zip, from every profile in it.
+     * Channel groups inside a SmartTube or HayTube TV backup zip, from every profile in it.
      * Returns null when the zip has no channel group data.
      */
     fun readBackupZip(input: InputStream): List<ChannelGroupData>? {
@@ -179,7 +179,7 @@ object ChannelGroupFormats {
     // ---- Import of any supported JSON ----
 
     /**
-     * Groups from a SuperTube export, a HayTube phone backup, GrayJay, PocketTube or NewPipe.
+     * Groups from a HayTube export, a HayTube phone backup, GrayJay, PocketTube or NewPipe.
      * [newPipeTitle] names the single group made from a NewPipe subscriptions export. Null when not recognized.
      */
     fun parseJson(text: String, newPipeTitle: String): List<ChannelGroupData>? {
@@ -203,7 +203,7 @@ object ChannelGroupFormats {
         }
     }
 
-    /** SuperTube export or GrayJay (where every group may be a JSON object or a JSON string holding one) */
+    /** HayTube export or GrayJay (where every group may be a JSON object or a JSON string holding one) */
     private fun parseGroupArray(array: JSONArray): List<ChannelGroupData>? {
         val result = mutableListOf<ChannelGroupData>()
         for (i in 0 until array.length()) {

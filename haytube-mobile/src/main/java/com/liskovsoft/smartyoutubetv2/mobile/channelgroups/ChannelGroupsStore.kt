@@ -120,7 +120,7 @@ class ChannelGroupsStore private constructor(context: Context) {
     }
 
     /**
-     * Imports a SmartTube / SuperTube TV backup zip, a SuperTube export or backup, or a GrayJay, PocketTube or
+     * Imports a SmartTube / HayTube TV backup zip, a HayTube export or backup, or a GrayJay, PocketTube or
      * NewPipe file. Returns null when the file has no channel groups.
      */
     fun import(uri: Uri): ImportResult? {

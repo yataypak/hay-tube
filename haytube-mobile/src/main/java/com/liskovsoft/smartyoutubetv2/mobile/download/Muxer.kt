@@ -78,7 +78,7 @@ object Muxer {
         }
     }
 
-    /** Copies the file to Movies/SuperTube or Music/SuperTube (visible in the gallery / music apps) and returns its uri */
+    /** Copies the file to Movies/HayTube or Music/HayTube (visible in the gallery / music apps) and returns its uri */
     fun publish(context: Context, file: File, displayName: String, kind: DownloadKind): Uri {
         val isVideo = kind == DownloadKind.VIDEO
         val directory = if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC
@@ -92,14 +92,14 @@ object Muxer {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "$directory/SuperTube")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "$directory/HayTube")
             }
             val uri = context.contentResolver.insert(collection, values) ?: throw IllegalStateException("MediaStore insert failed")
             context.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
             return uri
         } else {
             @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(directory), "SuperTube").apply { mkdirs() }
+            val dir = File(Environment.getExternalStoragePublicDirectory(directory), "HayTube").apply { mkdirs() }
             val target = File(dir, displayName)
             file.copyTo(target, overwrite = true)
             return Uri.fromFile(target)
