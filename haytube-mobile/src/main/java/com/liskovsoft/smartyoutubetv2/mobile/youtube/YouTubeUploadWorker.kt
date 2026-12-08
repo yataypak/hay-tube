@@ -147,7 +147,9 @@ class YouTubeUploadWorker(
         val message = error.message.orEmpty().lowercase()
         return message.contains("yetkisi sona erdi") ||
             message.contains("yeniden yetkilendirme") ||
-            message.contains("access token")
+            message.contains("access token") ||
+            message.contains("http 401") ||
+            message.contains("unauthorized")
     }
 
     private fun fail(message: String): Result {
