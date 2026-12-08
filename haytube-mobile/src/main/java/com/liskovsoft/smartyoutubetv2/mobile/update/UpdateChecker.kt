@@ -115,7 +115,7 @@ object UpdateChecker {
                             }
                         }
                     }
-                    manual -> { val message = activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME); onResult?.invoke(message, "", null); if (onResult == null) MessageHelpers.showMessage(activity, message) }
+                    manual -> { val message = activity.getString(R.string.mobile_update_no_releases); onResult?.invoke(message, "", null); if (onResult == null) MessageHelpers.showMessage(activity, message) }
                 }
             }
         }.start()
