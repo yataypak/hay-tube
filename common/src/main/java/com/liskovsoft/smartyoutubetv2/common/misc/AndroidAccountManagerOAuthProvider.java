@@ -61,7 +61,8 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                     null, new String[]{GOOGLE_ACCOUNT_TYPE}, null, true,
                     "HayTube için Google hesabını seçin", null, null, null);
 
-            ((MotherActivity) activity).addOnResult((requestCode, resultCode, data) -> {
+            MotherActivity hostActivity = (MotherActivity) activity;
+            MotherActivity.OnResult resultCallback = (requestCode, resultCode, data) -> {
                 if (requestCode != REQUEST_CHOOSE_ACCOUNT || emitter.isDisposed()) {
                     return;
                 }
@@ -81,8 +82,14 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 String accountId = accountIdFor(account);
                 mKnownAccounts.put(accountId, account);
                 requestInteractiveToken(activity, account, accountId, scopes, emitter);
+            };
+            hostActivity.addOnResult(resultCallback);
+            emitter.setCancellable(() -> hostActivity.removeOnResult(resultCallback));
+            activity.runOnUiThread(() -> {
+                if (!emitter.isDisposed()) {
+                    hostActivity.startActivityForResult(picker, REQUEST_CHOOSE_ACCOUNT);
+                }
             });
-            ((MotherActivity) activity).startActivityForResult(picker, REQUEST_CHOOSE_ACCOUNT);
         });
     }
 
@@ -90,7 +97,8 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                                          List<String> scopes,
                                          io.reactivex.SingleEmitter<ExternalOAuthAccount> emitter) {
         String tokenType = tokenType(scopes);
-        mAccountManager.getAuthToken(account, tokenType, null, activity, future -> {
+        android.accounts.AccountManagerFuture<Bundle> tokenFuture =
+                mAccountManager.getAuthToken(account, tokenType, null, activity, future -> {
             try {
                 Bundle result = future.getResult();
                 String token = result != null ? result.getString(AccountManager.KEY_AUTHTOKEN) : null;
@@ -107,6 +115,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 }
             }
         }, null);
+        emitter.setCancellable(() -> tokenFuture.cancel(true));
     }
 
     @Override
