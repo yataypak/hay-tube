@@ -124,27 +124,48 @@ object UpdateChecker {
     private fun fetchLatest(): Release? {
         val connection = (URL(LATEST_RELEASE).openConnection() as HttpURLConnection).apply {
             setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "HayTube-Android-Updater")
             connectTimeout = 10_000
-            readTimeout = 10_000
+            readTimeout = 15_000
         }
         try {
-            if (connection.responseCode == 404) return null
-            if (connection.responseCode != 200) throw IOException("Güncelleme sunucusu HTTP ${connection.responseCode}")
-            val releases = JSONArray(connection.inputStream.bufferedReader().readText())
+            val responseCode = connection.responseCode
+            if (responseCode == 404) return null
+            if (responseCode != 200) {
+                throw IOException("Güncelleme sunucusu HTTP $responseCode")
+            }
+
+            val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
             if (releases.length() == 0) return null
-            val json = releases.getJSONObject(0)
-            val assets = json.optJSONObject("assets")?.optJSONArray("links")
-                ?: throw IOException("Sürüm dosyaları bulunamadı")
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
-                .firstOrNull { isPhoneApk(it.optString("name")) }
-                ?: throw IOException("Telefon APK dosyası sürüm eklerinde bulunamadı")
-            val downloadUrl = apk.optString("direct_asset_url").takeIf { it.isNotBlank() } ?: apk.optString("url")
-            if (!downloadUrl.startsWith("https://")) throw IOException("Güvenli APK indirme bağlantısı bulunamadı")
-            return Release(
-                version = json.getString("tag_name").removePrefix("v"),
-                notes = json.optString("description").replace(Regex("(?m)^#+\\s*|[*>`]"), "").trim(),
-                apkUrl = downloadUrl,
-            )
+
+            // GitLab may contain TV-only releases between mobile releases.
+            // Skip those instead of failing before checking older compatible releases.
+            for (index in 0 until releases.length()) {
+                val json = releases.optJSONObject(index) ?: continue
+                val tag = json.optString("tag_name").removePrefix("v").trim()
+                if (tag.isBlank()) continue
+
+                val assets = json.optJSONObject("assets")?.optJSONArray("links") ?: continue
+                val apk = (0 until assets.length())
+                    .mapNotNull { assets.optJSONObject(it) }
+                    .firstOrNull { isPhoneApk(it.optString("name")) }
+                    ?: continue
+
+                val downloadUrl = apk.optString("direct_asset_url")
+                    .takeIf { it.startsWith("https://") }
+                    ?: apk.optString("url").takeIf { it.startsWith("https://") }
+                    ?: continue
+
+                return Release(
+                    version = tag,
+                    notes = json.optString("description")
+                        .replace(Regex("(?m)^#+\\s*|[*>\\x60]"), "")
+                        .trim(),
+                    apkUrl = downloadUrl,
+                )
+            }
+
+            throw IOException("Sürümlerde telefon/tablet APK dosyası bulunamadı")
         } finally {
             connection.disconnect()
         }
