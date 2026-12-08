@@ -39,6 +39,7 @@ public class YTSignInPresenter extends SignInPresenter {
 
     public void unhold() {
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
         sInstance = null;
     }
 
@@ -52,6 +53,7 @@ public class YTSignInPresenter extends SignInPresenter {
     public void onViewInitialized() {
         super.onViewInitialized();
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
         updateUserCode();
     }
 
@@ -65,27 +67,35 @@ public class YTSignInPresenter extends SignInPresenter {
     private void updateUserCode() {
         mSignInAction = mService.getSignInService().signInObserve()
                 .subscribe(
-                        userCode ->
-                                getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-")),
+                        userCode -> {
+                            if (getView() != null) {
+                                getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-"));
+                            }
+                        },
                         error -> {
                             Log.e(TAG, "Sign in error: %s", error.getMessage());
                             if (getView() != null) {
-                                getView().showCode(error.getMessage(), "");
+                                String message = error.getLocalizedMessage();
+                                getView().showCode(message != null && !message.trim().isEmpty() ? message :
+                                        "YouTube girişi başlatılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", "");
                             }
                         },
                         () -> {
-                            // Success
                             if (getView() != null) {
                                 getView().close();
                             }
 
                             AccountSelectionPresenter.instance(getContext()).show(true);
                         }
-                 );
+                );
     }
 
+    @Override
     public void start() {
-        super.start();
+        // The view may initialize synchronously and create a fresh sign-in request.
+        // Dispose the previous request BEFORE opening the view, never after it.
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
+        super.start();
     }
 }
