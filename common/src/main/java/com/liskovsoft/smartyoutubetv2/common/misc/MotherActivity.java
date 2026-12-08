@@ -333,11 +333,15 @@ public class MotherActivity extends FragmentActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (mOnResults != null) {
-            for (OnResult callback : mOnResults) {
-                callback.onResult(requestCode, resultCode, data);
-            }
+            // Detach callbacks before invoking them. A callback may complete an Rx emitter,
+            // whose cancellation hook removes itself from this list.
+            List<OnResult> callbacks = new ArrayList<>(mOnResults);
             mOnResults.clear();
             mOnResults = null;
+
+            for (OnResult callback : callbacks) {
+                callback.onResult(requestCode, resultCode, data);
+            }
         }
     }
 
