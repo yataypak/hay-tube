@@ -42,6 +42,8 @@ Gereksinimler: JDK 17, Android SDK ve alt modüller.
 git clone --recurse-submodules https://gitlab.com/paketlemesistemleri/hay-tube.git
 cd hay-tube
 git checkout haytube-adaptation
+# Google hesabı entegrasyonunun güncel alt modül kodunu da al
+git submodule update --init --remote MediaServiceCore
 
 # Telefon ve tablet
 ./gradlew :haytube-mobile:assembleStbetaDebug
