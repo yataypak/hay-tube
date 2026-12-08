@@ -761,4 +761,15 @@
     <string name="lite_mode_desc">No background images, video previews on cards, scrolling titles or seek thumbnails, and a smaller video buffer.</string>
     <string name="pip_close_action">Close mini player</string>
     <string name="pip_close_action_description">Close the picture-in-picture video window</string>
+    <string name="update_center_title">Update Center</string>
+    <string name="update_center_status">Version information</string>
+    <string name="update_center_installed_version">Installed version: %1$s</string>
+    <string name="update_center_platform">Platform</string>
+    <string name="update_center_check_now">Check for updates now</string>
+    <string name="update_center_last_changes">What&apos;s new</string>
+    <string name="update_center_releases">Release notes</string>
+    <string name="update_center_auto_off">Automatic updates off</string>
+    <string name="update_center_auto_on">Automatic updates on</string>
+    <string name="update_center_auto_notify">Notify about updates</string>
+    <string name="update_center_auto_title">Automatic update settings</string>
 </resources>
