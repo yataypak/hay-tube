@@ -15,7 +15,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REPO = "https://gitlab.com/paketlemesistemleri/hay-tube"
+PROJECT_ID = "89992085"
+PACKAGE_BASE = f"https://gitlab.com/api/v4/projects/{PROJECT_ID}/packages/generic/haytube"
 ABIS = ["armeabi-v7a", "arm64-v8a", "x86"]  # the splits in smarttubetv/build.gradle
 OUT = ROOT / "update" / "haytube_tv.json"
 
@@ -54,7 +55,9 @@ def main():
     args = parser.parse_args()
 
     name, code = gradle_version()
-    base = f"{REPO}/-/releases/v{name}/downloads/HayTubeTV_stable_{name}"
+    # Keep this in sync with tools/release/release.sh, which uploads APKs as a
+    # public GitLab Generic Package before publishing the Release entry.
+    base = f"{PACKAGE_BASE}/v{name}/HayTubeTV_stable_{name}"
     package = {f"downloadUrlList_{abi}": [f"{base}_{abi}.apk"] for abi in ABIS}
     package["downloadUrlList"] = [f"{base}_universal.apk"]
     manifest = {"package": package, name: {"versionCode": code, "changelog": changelog(name)}}
