@@ -69,8 +69,11 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         while (true) {
             val presenter = PlaybackPresenter.instance(context)
-            val view = presenter.view
-            val video = presenter.video
+            // getPlayer() intentionally returns the retained playback view even while its Activity
+            // is behind the browsing task. getView() is cleared during some ViewManager transitions,
+            // which made the mini-player disappear although the engine was still alive.
+            val view = presenter.player
+            val video = view?.video ?: presenter.video
             mini = if (view != null && video != null && view.isEngineBlocked && view.isEngineInitialized && !view.isInPIPMode) {
                 val duration = view.durationMs
                 MiniState(
