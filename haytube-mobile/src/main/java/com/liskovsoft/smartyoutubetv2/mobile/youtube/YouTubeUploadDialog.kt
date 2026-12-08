@@ -82,7 +82,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var completed by remember { mutableStateOf(false) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
 
-    fun startUpload(externalAccountId: String? = null) {
+    fun startUpload(externalAccountId: String? = null, expectedChannelId: String? = null) {
         val pending = pendingUpload.get() ?: return
         val selectedVideo = videoUri ?: return
         val jobId = UUID.randomUUID().toString()
@@ -92,6 +92,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             val input = androidx.work.Data.Builder()
                 .putString(YouTubeUploadWorker.KEY_JOB_ID, jobId)
                 .putString(YouTubeUploadWorker.KEY_EXTERNAL_ACCOUNT_ID, externalAccountId)
+                .putString(YouTubeUploadWorker.KEY_EXPECTED_CHANNEL_ID, expectedChannelId)
                 .putString(YouTubeUploadWorker.KEY_VIDEO_URI, selectedVideo.toString())
                 .putString(YouTubeUploadWorker.KEY_THUMBNAIL_URI, thumbnailUri?.toString())
                 .putString(YouTubeUploadWorker.KEY_MIME_TYPE, pending.second)
@@ -287,16 +288,13 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             // silently switch to a different Google account.
                             val externalAccountId = YouTubeUploadAuthorization.selectedExternalAccountId()
                             if (!externalAccountId.isNullOrBlank()) {
-                                val channelCount = YouTubeUploadAuthorization.selectedExternalAccountChannelCount()
-                                if (channelCount != 1) {
+                                val expectedChannelId = YouTubeUploadAuthorization.selectedExternalAccountChannelId()
+                                if (expectedChannelId.isNullOrBlank()) {
                                     uploading = false
-                                    error = if (channelCount > 1) {
-                                        "Bu Google hesabına bağlı $channelCount YouTube kanalı var. YouTube'un video yükleme API'si bu oturumda seçili kanal kimliğini kabul etmiyor. Yanlış kanala yükleme yapılmaması için işlem durduruldu."
-                                    } else {
-                                        "Seçili YouTube kanalı doğrulanamadı. Yanlış hesaba yükleme yapılmaması için işlem durduruldu."
-                                    }
+                                    error = "HayTube'da seçili YouTube kanalının kimliği alınamadı. Yanlış kanala yükleme yapılmaması için işlem durduruldu."
                                 } else {
-                                    startUpload(externalAccountId)
+                                    // Worker verifies its actual upload token against this exact channel.
+                                    startUpload(externalAccountId, expectedChannelId)
                                 }
                             } else {
                                 // Preserve the existing authorization path for legacy
