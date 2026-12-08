@@ -100,7 +100,7 @@ class YouTubeUploadWorker(
                         // Keep the same resumable session and the original Google account.
                         // The uploader queries YouTube's acknowledged byte range on resume.
                         authRefreshAttempted = true
-                        token = acquireUploadToken(externalAccountId, expectedChannelId)
+                        token = acquireUploadToken(externalAccountId)
                     } finally {
                         activeUploader = null
                     }
@@ -118,7 +118,7 @@ class YouTubeUploadWorker(
                     if (!isAuthorizationExpired(error)) throw error
                     // The video is already created; refresh the same account's token
                     // and retry only the thumbnail operation once.
-                    token = acquireUploadToken(externalAccountId, expectedChannelId)
+                    token = acquireUploadToken(externalAccountId)
                     YouTubeThumbnailUploader(applicationContext.contentResolver, token)
                         .upload(videoId!!, thumbnailUri)
                 }
