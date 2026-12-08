@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 import io.reactivex.Single;
 
@@ -75,7 +77,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 }
 
                 Account account = new Account(accountName, accountType);
-                String accountId = ACCOUNT_ID_PREFIX + account.name;
+                String accountId = accountIdFor(account);
                 mKnownAccounts.put(accountId, account);
                 requestInteractiveToken(activity, account, accountId, scopes, emitter);
             });
@@ -113,7 +115,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
             Map<String, Account> accounts = new ConcurrentHashMap<>(mKnownAccounts);
             try {
                 for (Account account : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
-                    accounts.put(ACCOUNT_ID_PREFIX + account.name, account);
+                    accounts.put(accountIdFor(account), account);
                 }
             } catch (SecurityException ignored) {
                 // The system account picker remains available even when account enumeration is restricted.
@@ -133,11 +135,23 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                     || accountId.length() <= ACCOUNT_ID_PREFIX.length()) {
                 throw new IllegalArgumentException("Google hesap kimliği geçersiz.");
             }
-            String accountName = accountId.substring(ACCOUNT_ID_PREFIX.length());
             Account account = mKnownAccounts.get(accountId);
             if (account == null) {
-                // Reconstruct the account handle after process restart; the token itself stays in AccountManager.
-                account = new Account(accountName, GOOGLE_ACCOUNT_TYPE);
+                // Resolve the opaque ID against system accounts after process restart.
+                try {
+                    for (Account candidate : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
+                        if (accountId.equals(accountIdFor(candidate))) {
+                            account = candidate;
+                            mKnownAccounts.put(accountId, candidate);
+                            break;
+                        }
+                    }
+                } catch (SecurityException ignored) {
+                    // Account visibility is controlled by Android/GmsCore.
+                }
+            }
+            if (account == null) {
+                throw new IllegalStateException("Google hesabı bulunamadı. Hesabı yeniden seçin.");
             }
             String token = mAccountManager.peekAuthToken(account, tokenType(scopes));
             if (TextUtils.isEmpty(token)) {
@@ -146,6 +160,20 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
             // Expiry is owned by the system authenticator. Do not invent an expiry timestamp.
             return new ExternalOAuthToken(token, "Bearer", 0);
         });
+    }
+
+    private static String accountIdFor(Account account) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(account.name.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder value = new StringBuilder(ACCOUNT_ID_PREFIX);
+            for (byte part : digest) {
+                value.append(String.format(java.util.Locale.US, "%02x", part & 0xff));
+            }
+            return value.toString();
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is unavailable.", impossible);
+        }
     }
 
     private static String tokenType(List<String> scopes) {
