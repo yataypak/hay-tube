@@ -1140,6 +1140,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onAccountChanged(Account account) {
         Log.d(TAG, "On account changed");
 
+        // Cancel requests started with the previous account before rebuilding the screen.
+        // Do this even when the view is temporarily detached.
+        disposeActions();
+
         if (getView() == null) {
             return;
         }
@@ -1148,6 +1152,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         updateChannelSorting();
         updatePlaylistsStyle();
         updateSections();
+
+        // Reload the active section with the newly selected account's authorization.
+        if (mCurrentSection != null) {
+            updateCurrentSection();
+        }
     }
 
     public Video getCurrentVideo() {
