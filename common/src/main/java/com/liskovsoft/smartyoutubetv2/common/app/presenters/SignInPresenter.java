@@ -33,6 +33,13 @@ public class SignInPresenter extends BasePresenter<SignInView> {
 
     @Override
     public void onViewDestroyed() {
+        // The visible Activity is attached to the provider presenter as well as
+        // this routing presenter. Tear down that provider first so its Rx
+        // request cannot outlive the sign-in screen or keep a stale view.
+        if (mPresenter != null) {
+            mPresenter.onViewDestroyed();
+            mPresenter = null;
+        }
         super.onViewDestroyed();
         unhold();
     }
