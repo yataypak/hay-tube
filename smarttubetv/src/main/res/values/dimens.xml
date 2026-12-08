@@ -50,6 +50,9 @@
     <!-- Old value: 167dp -->
     <dimen name="lb_browse_rows_margin_top">130dp</dimen>
 
+    <!-- Yan menü ve içerik aralığı -->
+    <dimen name="lb_browse_headers_width">286dp</dimen>
+
     <!-- Increase this value to hide left strip from Browse fragment (when headers collapsed) -->
     <!-- Old value: 238dp -->
     <dimen name="lb_browse_rows_margin_start">265dp</dimen>
