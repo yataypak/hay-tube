@@ -96,14 +96,25 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                 val selectedThumbnail = thumbnailRef.get()
                 if (selectedThumbnail != null) {
                     mainHandler.post { progressLabel = "Video yüklendi, küçük resim gönderiliyor…" }
-                    YouTubeThumbnailUploader(context.contentResolver, token).upload(result.videoId, selectedThumbnail)
+                    try {
+                        YouTubeThumbnailUploader(context.contentResolver, token).upload(result.videoId, selectedThumbnail)
+                    } catch (thumbnailFailure: Exception) {
+                        throw IllegalStateException(
+                            "Video yüklendi (kimlik: ${result.videoId}) ancak küçük resim yüklenemedi: ${thumbnailFailure.message}",
+                            thumbnailFailure,
+                        )
+                    }
                 }
                 mainHandler.post {
                     uploading = false
                     cancelling = false
                     completed = true
                     progress = 1f
-                    progressLabel = "Video yüklendi. Video kimliği: ${result.videoId}"
+                    progressLabel = if (selectedThumbnail != null) {
+                        "Video ve küçük resim yüklendi. Video kimliği: ${result.videoId}"
+                    } else {
+                        "Video yüklendi. Video kimliği: ${result.videoId}"
+                    }
                 }
             } catch (failure: Exception) {
                 mainHandler.post {
