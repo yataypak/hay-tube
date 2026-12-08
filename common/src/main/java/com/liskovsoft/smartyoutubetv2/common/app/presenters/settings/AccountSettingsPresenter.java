@@ -52,6 +52,10 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
     }
 
     public void unhold() {
+        if (mExternalSignInAction != null) {
+            mExternalSignInAction.dispose();
+            mExternalSignInAction = null;
+        }
         sInstance = null;
     }
 
