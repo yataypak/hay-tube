@@ -155,8 +155,12 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
-                "Google hesabıyla giriş yap (GmsCore)", option -> startExternalGoogleSignIn()));
+        // Do not show a dead Google sign-in action. Platform modules add this option only
+        // after a real GmsCore/Google token provider has been registered.
+        if (YouTubeSignInService.instance().getExternalOAuthTokenProvider() != null) {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(
+                    "Google hesabıyla giriş yap (GmsCore)", option -> startExternalGoogleSignIn()));
+        }
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(
                 "Google Drive yedekleme hesabını bağla", option -> GoogleSignInPresenter.instance(getContext()).start(
