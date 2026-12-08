@@ -73,14 +73,15 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                     "HayTube için Google hesabını seçin", null, null, null);
 
             MotherActivity hostActivity = (MotherActivity) activity;
-            MotherActivity.OnResult resultCallback = (requestCode, resultCode, data) -> {
+            final MotherActivity.OnResult[] resultCallback = new MotherActivity.OnResult[1];
+            resultCallback[0] = (requestCode, resultCode, data) -> {
                 if (emitter.isDisposed()) {
                     return;
                 }
                 if (requestCode != REQUEST_CHOOSE_ACCOUNT) {
                     // MotherActivity dispatches a shared callback snapshot for every activity
                     // result. Re-register when another component's request code arrives.
-                    hostActivity.addOnResult(resultCallback);
+                    hostActivity.addOnResult(resultCallback[0]);
                     return;
                 }
                 if (resultCode != Activity.RESULT_OK || data == null) {
@@ -109,7 +110,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                     }
                 }
             };
-            hostActivity.addOnResult(resultCallback);
+            hostActivity.addOnResult(resultCallback[0]);
             emitter.setCancellable(() -> hostActivity.removeOnResult(resultCallback));
             activity.runOnUiThread(() -> {
                 if (emitter.isDisposed()) {
@@ -118,7 +119,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 try {
                     hostActivity.startActivityForResult(picker, REQUEST_CHOOSE_ACCOUNT);
                 } catch (ActivityNotFoundException | SecurityException error) {
-                    hostActivity.removeOnResult(resultCallback);
+                    hostActivity.removeOnResult(resultCallback[0]);
                     if (!emitter.isDisposed()) {
                         emitter.onError(new IllegalStateException(
                                 "Bu cihazda Android Google hesap seçicisi bulunamadı. GmsCore/microG kurulumunu kontrol edin.",
