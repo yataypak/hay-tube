@@ -16,8 +16,9 @@ import com.liskovsoft.youtubeapi.service.YouTubeSignInService
 /**
  * Requests the narrow YouTube Data API permission only when the user starts an upload.
  *
- * The access token is intentionally returned to the caller and is never persisted.
- * Background upload workers reacquire it from the same selected account when required.
+ * The short-lived access token is intentionally never persisted. Background workers
+ * reacquire authorization; external Google/GmsCore sessions remain blocked from upload
+ * until their selected YouTube channel can be matched to a Data API channel ID.
  */
 object YouTubeUploadAuthorization {
     const val UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
@@ -71,27 +72,6 @@ object YouTubeUploadAuthorization {
         val selected = MediaServiceManager.instance().getSelectedAccount() as? YouTubeAccount
             ?: return null
         return if (selected.usesExternalOAuth()) selected.externalAccountId else null
-    }
-
-    /**
-     * Counts the locally imported YouTube channel profiles belonging to the selected
-     * external Google account. YouTube Data API uploads are account-authorized and do
-     * not accept HayTube's internal pageIdToken as a channel selector.
-     */
-    fun selectedExternalAccountChannelCount(): Int {
-        val selected = MediaServiceManager.instance().getSelectedAccount() as? YouTubeAccount
-            ?: return 0
-        if (!selected.usesExternalOAuth()) return 0
-
-        var count = 0
-        MediaServiceManager.instance().loadAccounts { accounts ->
-            count = accounts.count { account ->
-                account is YouTubeAccount &&
-                    account.usesExternalOAuth() &&
-                    account.externalAccountId == selected.externalAccountId
-            }
-        }
-        return count
     }
 
     /** Obtain the upload token for the exact Google account selected inside HayTube. */
