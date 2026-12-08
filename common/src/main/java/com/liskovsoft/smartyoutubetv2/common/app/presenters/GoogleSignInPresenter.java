@@ -78,12 +78,13 @@ public class GoogleSignInPresenter extends SignInPresenter {
                             }
                         },
                         () -> {
+                            // Capture and clear the callback BEFORE closing the view.
+                            // Closing can synchronously trigger onViewDestroyed(), which clears fields.
+                            Runnable callback = mCallback;
+                            mCallback = null;
                             if (getView() != null) {
                                 getView().close();
                             }
-
-                            Runnable callback = mCallback;
-                            mCallback = null;
                             if (callback != null) {
                                 callback.run();
                             }
