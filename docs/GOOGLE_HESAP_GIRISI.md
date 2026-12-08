@@ -30,15 +30,25 @@ ReVanced'ın çalışma biçimi, uygulamaya yalnızca `play-services-auth` bağ�
 
 HayTube kendi paket kimlikleriyle (`com.haytube.app`, `com.haytube.tv`) çalıştığından ReVanced'ın YouTube'a özel yamalarının otomatik olarak HayTube'ya uygulanmış olduğu varsayılamaz. Her iki uygulama kimliği ve imza için gerçek cihaz testi gerekir.
 
+## Uygulama tarafında doğrulanan entegrasyon noktaları
+
+- Telefon/tablet uygulamasında `MobileApplication.onCreate()` ortak servis sağlayıcısını kaydetmek için uygun başlangıç noktasıdır.
+- TV uygulamasında karşılığı `MainApplication.onCreate()` metodudur.
+- Telefon/tablet giriş ekranı `CodeActivity` tabanlıdır. Mevcut yükleme yetkilendirmesi `ActivityResultLauncher` kullanıyor; ancak bazı ekranlar eski `onActivityResult` düzenini koruyor. Yeni sağlayıcı bağlanmadan önce gerçek Activity taban sınıfının sonuç yönlendirmesi kontrol edilmelidir.
+- TV giriş ekranı `LeanbackActivity` tabanlıdır. Bu sınıfta Activity Result API için özel bir yönlendirme görünmüyor; TV akışı D-pad uyumlu ayrı bir başlatma/sonuç işleyicisi gerektirir.
+- Telefon uygulamasındaki `play-services-auth:22.0.0` bağımlılığı yalnızca yükleme yetkilendirmesinde kullanılıyor. TV modülünde bu bağımlılık yok. Yalnızca bağımlılık eklemek Google hesabı girişini etkinleştirmez.
+- Depoda OAuth istemci kimliği ve uygulama imza yapılandırması doğrulanmamıştır. Gerçek Google kimlik doğrulaması için paket kimlikleriyle eşleşen OAuth yapılandırması gerekir; istemci kimliği veya gizli anahtar uydurulmamalıdır.
+
 ## Uygulama sırası
 
 1. Google OAuth / Credential Manager yapılandırmasını (uygulama kimlikleri ve imza parmak izleri dahil) tanımla.
-2. Ortak arayüzün gerçek hesap seçimi, iptal ve hata durumlarını karşılayan sağlayıcısını oluştur.
-3. Sağlayıcıyı telefon/tablet uygulamasına kaydet ve test et.
-4. Aynı arayüzü TV uygulamasına kaydet; hesap seçimini D-pad ile test et.
-5. Token süresi dolduğunda yenileme, hesap değiştirme ve kaldırma senaryolarını test et.
-6. YouTube kanal listesini, abonelikleri ve kullanıcı verilerini gerçek hesapla doğrula.
-7. Google sağlayıcısı bulunmadığında cihaz kodu akışını yedek olarak tut.
+2. Credential Manager ve GmsCore/microG uyumluluğunu gerçek cihazda doğrula; desteklenmeyen akışa göre sahte giriş ekranı oluşturma.
+3. Ortak arayüzün gerçek hesap seçimi, iptal ve hata durumlarını karşılayan sağlayıcısını oluştur.
+4. Sağlayıcıyı telefon/tablet uygulamasına kaydet ve test et.
+5. Aynı arayüzü TV uygulamasına kaydet; hesap seçimini D-pad ile test et.
+6. Token süresi dolduğunda yeniden yetkilendirme, hesap değiştirme ve kaldırma senaryolarını test et.
+7. YouTube kanal listesini, abonelikleri ve kullanıcı verilerini gerçek hesapla doğrula.
+8. Google sağlayıcısı bulunmadığında cihaz kodu akışını yedek olarak tut.
 
 ## Kabul ölçütleri
 
