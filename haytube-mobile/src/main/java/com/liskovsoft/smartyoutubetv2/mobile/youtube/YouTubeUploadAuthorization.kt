@@ -73,6 +73,27 @@ object YouTubeUploadAuthorization {
         return if (selected.usesExternalOAuth()) selected.externalAccountId else null
     }
 
+    /**
+     * Counts the locally imported YouTube channel profiles belonging to the selected
+     * external Google account. YouTube Data API uploads are account-authorized and do
+     * not accept HayTube's internal pageIdToken as a channel selector.
+     */
+    fun selectedExternalAccountChannelCount(): Int {
+        val selected = MediaServiceManager.instance().getSelectedAccount() as? YouTubeAccount
+            ?: return 0
+        if (!selected.usesExternalOAuth()) return 0
+
+        var count = 0
+        MediaServiceManager.instance().loadAccounts { accounts ->
+            count = accounts.count { account ->
+                account is YouTubeAccount &&
+                    account.usesExternalOAuth() &&
+                    account.externalAccountId == selected.externalAccountId
+            }
+        }
+        return count
+    }
+
     /** Obtain the upload token for the exact Google account selected inside HayTube. */
     fun acquireTokenForWorker(context: Context, externalAccountId: String?): String {
         if (!externalAccountId.isNullOrBlank()) {
