@@ -129,6 +129,8 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
     implementation 'androidx.multidex:multidex:' + multiDexVersion
     implementation 'androidx.work:work-runtime:' + workVersion
+    // WorkManager exposes ListenableFuture in Kotlin APIs; keep Guava on the compile classpath.
+    implementation 'com.google.guava:guava:33.3.1-android'
     implementation 'androidx.security:security-crypto:1.1.0-alpha06'
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
 
