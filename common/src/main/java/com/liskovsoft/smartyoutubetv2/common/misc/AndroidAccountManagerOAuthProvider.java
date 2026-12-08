@@ -19,6 +19,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 import io.reactivex.Single;
+import io.reactivex.schedulers.Schedulers;
 
 /**
  * Google account bridge backed by Android AccountManager (GmsCore/microG).
@@ -153,13 +154,17 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
             if (account == null) {
                 throw new IllegalStateException("Google hesabı bulunamadı. Hesabı yeniden seçin.");
             }
-            String token = mAccountManager.peekAuthToken(account, tokenType(scopes));
+            // Non-interactive refresh: consent was completed during selectAccount().
+            // AccountManager/GmsCore owns token caching and refresh; never persist the token here.
+            Bundle result = mAccountManager.getAuthToken(
+                    account, tokenType(scopes), null, false, null, null).getResult();
+            String token = result != null ? result.getString(AccountManager.KEY_AUTHTOKEN) : null;
             if (TextUtils.isEmpty(token)) {
                 throw new IllegalStateException("Google erişim izni sona erdi. Hesabı yeniden bağlayın.");
             }
             // Expiry is owned by the system authenticator. Do not invent an expiry timestamp.
             return new ExternalOAuthToken(token, "Bearer", 0);
-        });
+        }).subscribeOn(Schedulers.io());
     }
 
     private static String accountIdFor(Account account) {
