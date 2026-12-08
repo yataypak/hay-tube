@@ -94,12 +94,6 @@ object YouTubeUploadAuthorization {
         return count
     }
 
-    /**
-     * The internal pageIdToken is not a YouTube Data API channel ID.
-     * Until the account model exposes a verified channelId, external-account uploads
-     * must remain disabled rather than risk publishing to a different channel.
-     */
-    fun selectedExternalAccountChannelId(): String? = null
     /** Obtain the upload token for the exact Google account selected inside HayTube. */
     fun acquireTokenForWorker(context: Context, externalAccountId: String?): String {
         if (!externalAccountId.isNullOrBlank()) {
