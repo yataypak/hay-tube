@@ -4,7 +4,7 @@
 
 - YouTube cihaz koduyla giriş akışı korunur ve yedek yöntemdir.
 - MediaServiceCore tarafında harici OAuth hesap modeli ve token sağlayıcı arayüzü vardır.
-- Hesap ayarları, gerçek bir `ExternalOAuthTokenProvider` kaydedilmediği sürece GmsCore giriş düğmesini göstermez.
+- Her iki uygulama da `AndroidAccountManagerOAuthProvider` sağlayıcısını kaydeder. Sağlayıcı Android sistem Google hesap seçicisini açar, `com.google` hesabı üzerinden YouTube OAuth kapsamı için GmsCore/microG kimlik doğrulayıcısına başvurur ve erişim anahtarını yalnızca AccountManager önbelleğinde tutar. Uygulama tarafında token kalıcı depolanmaz. Hesap kimliği e-posta yerine SHA-256 özetiyle temsil edilir. Sağlayıcı henüz gerçek GMS/microG cihazlarında doğrulanmamıştır; Google hesabı görünürlüğü ve OAuth istemci kaydı cihaz/uygulama imzasına bağlı olabilir.
 - Telefon/tablet ve TV uygulamalarında henüz çalışan bir Google sağlayıcısı kaydedilmemiştir. Doğrudan Google girişi tamamlanmış değildir.
 - Telefon/tablet ve TV uygulamalarında ortak `ExternalOAuthActivityHost` yaşam döngüsü köprüsü eklenmiş ve her iki `Application.onCreate()` metodundan kaydedilmiştir. Bu yalnızca öndeki Activity'yi zayıf referansla sunar; Google kimlik doğrulaması yapmaz.
 
