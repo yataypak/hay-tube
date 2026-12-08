@@ -97,9 +97,10 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
 
                 Account account = new Account(accountName, accountType);
                 String accountId = accountIdFor(account);
-                mKnownAccounts.put(accountId, account);
-                mAccountPrefs.edit().putString(accountId, account.name).apply();
                 try {
+                    // Persist the account handle only after the authenticator has granted
+                    // the requested YouTube scope. Canceled/failed consent must not leave
+                    // a stale selectable account in HayTube.
                     requestInteractiveToken(activity, account, accountId, scopes, emitter);
                 } catch (Exception error) {
                     if (!emitter.isDisposed()) {
@@ -146,6 +147,8 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                             "Google YouTube izni vermedi. Hesap izinlerini kontrol edip tekrar deneyin."));
                     return;
                 }
+                mKnownAccounts.put(accountId, account);
+                mAccountPrefs.edit().putString(accountId, account.name).apply();
                 emitter.onSuccess(new ExternalOAuthAccount(accountId, account.name, account.name, null));
             } catch (Exception error) {
                 forgetAccount(accountId);
