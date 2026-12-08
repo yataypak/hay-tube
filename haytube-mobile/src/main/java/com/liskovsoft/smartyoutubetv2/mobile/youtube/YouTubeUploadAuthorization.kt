@@ -9,6 +9,9 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
+import com.liskovsoft.youtubeapi.service.YouTubeAccount
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService
 
 /**
  * Requests the narrow YouTube Data API permission only when the user starts an upload.
@@ -61,6 +64,28 @@ object YouTubeUploadAuthorization {
      * callers must report that the user needs to reopen the app if resolution
      * is required.
      */
+    /** Returns the stable Google account handle only when the selected YouTube channel
+     * is backed by the external Google/GmsCore provider. The handle is not a secret.
+     */
+    fun selectedExternalAccountId(): String? {
+        val selected = MediaServiceManager.instance().getSelectedAccount() as? YouTubeAccount
+            ?: return null
+        return if (selected.usesExternalOAuth()) selected.externalAccountId else null
+    }
+
+    /** Obtain the upload token for the exact Google account selected inside HayTube. */
+    fun acquireTokenForWorker(context: Context, externalAccountId: String?): String {
+        if (!externalAccountId.isNullOrBlank()) {
+            val provider = YouTubeSignInService.instance().getExternalOAuthTokenProvider()
+                ?: throw IllegalStateException("Google hesap sağlayıcısı kullanılamıyor. HayTube'yu yeniden açın.")
+            return provider.requestToken(
+                externalAccountId,
+                YouTubeSignInService.instance().getExternalOAuthScopes(),
+            ).blockingGet().accessToken
+        }
+        return acquireTokenForWorker(context)
+    }
+
     fun acquireTokenForWorker(context: Context): String {
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(listOf(Scope(UPLOAD_SCOPE)))

@@ -81,7 +81,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var completed by remember { mutableStateOf(false) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
 
-    fun startUpload() {
+    fun startUpload(externalAccountId: String? = null) {
         val pending = pendingUpload.get() ?: return
         val selectedVideo = videoUri ?: return
         val jobId = UUID.randomUUID().toString()
@@ -90,6 +90,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             pending.third.tags.forEach(tagArray::put)
             val input = androidx.work.Data.Builder()
                 .putString(YouTubeUploadWorker.KEY_JOB_ID, jobId)
+                .putString(YouTubeUploadWorker.KEY_EXTERNAL_ACCOUNT_ID, externalAccountId)
                 .putString(YouTubeUploadWorker.KEY_VIDEO_URI, selectedVideo.toString())
                 .putString(YouTubeUploadWorker.KEY_THUMBNAIL_URI, thumbnailUri?.toString())
                 .putString(YouTubeUploadWorker.KEY_MIME_TYPE, pending.second)
@@ -280,15 +281,25 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             uploading = false
                             error = "Bu ekranda Google yetkilendirmesi başlatılamadı."
                         } else {
-                            YouTubeUploadAuthorization.request(
-                                host,
-                                authorizationLauncher,
-                                onAuthorized = { startUpload() },
-                                onError = { failure ->
-                                    uploading = false
-                                    error = failure.message ?: "YouTube yetkilendirmesi başarısız."
-                                },
-                            )
+                            // External Google/GmsCore sessions carry a stable account handle.
+                            // Pass that handle to WorkManager so the background upload cannot
+                            // silently switch to a different Google account.
+                            val externalAccountId = YouTubeUploadAuthorization.selectedExternalAccountId()
+                            if (!externalAccountId.isNullOrBlank()) {
+                                startUpload(externalAccountId)
+                            } else {
+                                // Preserve the existing authorization path for legacy
+                                // YouTube device-code accounts.
+                                YouTubeUploadAuthorization.request(
+                                    host,
+                                    authorizationLauncher,
+                                    onAuthorized = { startUpload() },
+                                    onError = { failure ->
+                                        uploading = false
+                                        error = failure.message ?: "YouTube yetkilendirmesi başarısız."
+                                    },
+                                )
+                            }
                         }
                     },
                 ) { Text("YouTube'a yükle") }

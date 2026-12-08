@@ -36,7 +36,10 @@ class YouTubeUploadWorker(
         // If the system authenticator cannot refresh it, stop and ask the user
         // to reopen HayTube and complete authorization instead of retrying stale credentials.
         val token = runCatching {
-            YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext)
+            YouTubeUploadAuthorization.acquireTokenForWorker(
+                applicationContext,
+                inputData.getString(KEY_EXTERNAL_ACCOUNT_ID),
+            )
         }.getOrElse { error ->
             return fail(error.message ?: "YouTube izni yenilenemedi. HayTube'yu açıp yeniden yetkilendirin.")
         }
@@ -163,6 +166,7 @@ class YouTubeUploadWorker(
 
     companion object {
         const val KEY_JOB_ID = "job_id"
+        const val KEY_EXTERNAL_ACCOUNT_ID = "external_account_id"
         const val KEY_VIDEO_URI = "video_uri"
         const val KEY_THUMBNAIL_URI = "thumbnail_uri"
         const val KEY_MIME_TYPE = "mime_type"
