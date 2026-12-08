@@ -35,19 +35,23 @@ object UpdateChecker {
     fun checkOnStart(activity: Activity) {
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (System.currentTimeMillis() - prefs.getLong(KEY_LAST_CHECK, 0) < DAY_MS) return
-        prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
         check(activity, manual = false)
     }
 
     fun check(activity: Activity, manual: Boolean) {
         if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_checking))
         Thread {
-            val release = try { fetchLatest() } catch (e: Exception) { null }
+            val result: Any? = try { fetchLatest() } catch (e: Exception) { e }
             main.post {
                 if (activity.isFinishing || activity.isDestroyed) return@post
+                if (result !is Exception) {
+                    activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        .putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+                }
+                val release = result as? Release
                 when {
-                    release == null -> if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_error))
-                    isNewer(release.version, BuildConfig.VERSION_NAME) -> showDialog(activity, release)
+                    result is Exception -> if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_error))
+                    release != null && isNewer(release.version, BuildConfig.VERSION_NAME) -> showDialog(activity, release)
                     manual -> MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME))
                 }
             }
@@ -61,12 +65,16 @@ object UpdateChecker {
             readTimeout = 10_000
         }
         try {
-            if (connection.responseCode != 200) return null
+            if (connection.responseCode == 404) return null
+            if (connection.responseCode != 200) throw java.io.IOException("Güncelleme sunucusu HTTP ${connection.responseCode}")
             val releases = JSONArray(connection.inputStream.bufferedReader().readText())
-            if (releases.length() == 0) return null
+            if (releases.length() == 0) return null // Henüz yayımlanmış sürüm yok: hata değil.
             val json = releases.getJSONObject(0)
-            val assets = json.optJSONObject("assets")?.optJSONArray("links") ?: return null
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { isPhoneApk(it.optString("name")) } ?: return null
+            val assets = json.optJSONObject("assets")?.optJSONArray("links")
+                ?: throw java.io.IOException("Sürüm dosyaları bulunamadı")
+            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
+                .firstOrNull { isPhoneApk(it.optString("name")) }
+                ?: throw java.io.IOException("Telefon APK dosyası sürüm eklerinde bulunamadı")
             val downloadUrl = apk.optString("direct_asset_url").takeIf { it.isNotBlank() } ?: apk.optString("url")
             if (downloadUrl.isBlank()) return null
             return Release(

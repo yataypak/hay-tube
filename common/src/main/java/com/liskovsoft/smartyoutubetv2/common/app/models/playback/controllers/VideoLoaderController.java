@@ -41,6 +41,9 @@ public class VideoLoaderController extends BasePlayerController {
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
     private Disposable mFormatInfoAction;
+    // Format bilgisi, oynatıcı motoru hazırlanırken arka planda alınır.
+    private String mFormatInfoVideoId;
+    private MediaItemFormatInfo mPendingFormatInfo;
     private final Runnable mReloadVideo = () -> {
         getMainController().onNewVideo(getVideo());
     };
@@ -96,6 +99,8 @@ public class VideoLoaderController extends BasePlayerController {
             loadVideo(item); // force play immediately even the same video
         } else {
             mPendingVideo = item;
+            // Ağ isteğini oynatıcı motorunun açılmasıyla paralel başlat.
+            requestFormatInfo(item);
         }
     }
 
@@ -264,23 +269,63 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     private void loadFormatInfo(Video video) {
-        if (getPlayer() == null) {
+        if (getPlayer() == null || video == null) {
             return;
         }
 
-        // Fix no progress on next video (the engine may still buffering a bit)
-        //getPlayer().showProgressBar(true);
-        Utils.post(mShowProgressBar);
+        // Önceden alınan bilgi varsa beklemeden oynatıcıya aktar.
+        if (video.videoId != null && video.videoId.equals(mFormatInfoVideoId)) {
+            if (mPendingFormatInfo != null) {
+                MediaItemFormatInfo info = mPendingFormatInfo;
+                mPendingFormatInfo = null;
+                processFormatInfo(info);
+            }
+            return; // Aynı video için ağ isteği zaten sürüyor veya tamamlandı.
+        }
+
+        requestFormatInfo(video);
+    }
+
+    /**
+     * Format bilgisini motor başlatılırken önceden yükler. Böylece video seçildiği anda
+     * başlayan ağ isteği, oynatıcı yüzeyi ve motoru hazırlanırken tamamlanabilir.
+     */
+    private void requestFormatInfo(Video video) {
+        if (video == null || video.videoId == null ||
+                video.videoId.equals(mFormatInfoVideoId)) {
+            return;
+        }
+
         disposeActions();
+        mFormatInfoVideoId = video.videoId;
+        if (getPlayer() != null) {
+            Utils.post(mShowProgressBar);
+        }
 
         ServiceManager service = YouTubeServiceManager.instance();
         MediaItemService mediaItemManager = service.getMediaItemService();
         mFormatInfoAction = mediaItemManager.getFormatInfoObserve(video.videoId)
-                .subscribe(this::processFormatInfo,
-                           error -> {
-                               getPlayer().showProgressBar(false);
-                               mErrorFixerController.runFormatErrorAction(error);
-                           });
+                .subscribe(formatInfo -> {
+                    if (!video.videoId.equals(mFormatInfoVideoId)) {
+                        return; // Eski videonun geç gelen yanıtını yok say.
+                    }
+                    mFormatInfoAction = null;
+                    if (getPlayer() == null || !getPlayer().isEngineInitialized()) {
+                        mPendingFormatInfo = formatInfo;
+                    } else {
+                        processFormatInfo(formatInfo);
+                    }
+                }, error -> {
+                    if (!video.videoId.equals(mFormatInfoVideoId)) {
+                        return;
+                    }
+                    mFormatInfoAction = null;
+                    mFormatInfoVideoId = null;
+                    if (getPlayer() != null) {
+                        getPlayer().showProgressBar(false);
+                        mErrorFixerController.runFormatErrorAction(error);
+                    }
+                });
     }
 
     private void processFormatInfo(MediaItemFormatInfo formatInfo) {
@@ -407,6 +452,9 @@ public class VideoLoaderController extends BasePlayerController {
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
         RxHelper.disposeActions(mFormatInfoAction);
+        mFormatInfoAction = null;
+        mFormatInfoVideoId = null;
+        mPendingFormatInfo = null;
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync);
     }
 

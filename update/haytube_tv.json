@@ -16,8 +16,12 @@
   "1.0.0": {
     "versionCode": 1,
     "changelog": [
-      "HayTube Android TV için ilk uyarlanmış sürüm.",
-      "Türkçe HayTube markası ve GitLab üzerinden güncelleme altyapısı."
+      "Yerel Android telefon/tablet ve Android TV uygulama yapısı aktarıldı.",
+      "HayTube uygulama kimlikleri ve görünen marka adı tanımlandı.",
+      "Türkçe arayüz metinleri HayTube markasına uyarlandı.",
+      "Mobil güncelleme denetimi HayTube GitLab deposuna yönlendirildi.",
+      "Telefon/tablet ve Android TV için ayrı GitLab derleme işleri eklendi.",
+      "Yedekleme klasörü HayTube olarak değiştirildi; eski yedeklerin geri yüklenmesi korundu."
     ]
   }
 }
