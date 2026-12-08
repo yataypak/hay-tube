@@ -52,6 +52,12 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
     @Override
     public Single<ExternalOAuthAccount> selectAccount(List<String> scopes) {
         return Single.create(emitter -> {
+            try {
+                tokenType(scopes); // Validate scopes before opening system UI.
+            } catch (IllegalArgumentException error) {
+                emitter.onError(error);
+                return;
+            }
             Activity activity = mActivityLookup.get();
             if (activity == null) {
                 emitter.onError(new IllegalStateException("Google hesabı seçmek için açık bir ekran gerekli."));
@@ -124,14 +130,19 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 mAccountManager.getAuthToken(account, tokenType, null, activity, future -> {
             try {
                 Bundle result = future.getResult();
+                if (emitter.isDisposed()) {
+                    return;
+                }
                 String token = result != null ? result.getString(AccountManager.KEY_AUTHTOKEN) : null;
                 if (TextUtils.isEmpty(token)) {
+                    forgetAccount(accountId);
                     emitter.onError(new IllegalStateException(
                             "Google YouTube izni vermedi. Hesap izinlerini kontrol edip tekrar deneyin."));
                     return;
                 }
                 emitter.onSuccess(new ExternalOAuthAccount(accountId, account.name, account.name, null));
             } catch (Exception error) {
+                forgetAccount(accountId);
                 if (!emitter.isDisposed()) {
                     emitter.onError(new IllegalStateException(
                             "Google hesabı yetkilendirilemedi: " + safeMessage(error), error));
