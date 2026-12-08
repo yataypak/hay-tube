@@ -81,12 +81,11 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var completed by remember { mutableStateOf(false) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
 
-    fun startUpload(token: String) {
+    fun startUpload() {
         val pending = pendingUpload.get() ?: return
         val selectedVideo = videoUri ?: return
         val jobId = UUID.randomUUID().toString()
         try {
-            YouTubeUploadVault.put(context.applicationContext, YouTubeUploadVault.tokenKey(jobId), token)
             val tagArray = JSONArray()
             pending.third.tags.forEach(tagArray::put)
             val input = androidx.work.Data.Builder()
@@ -114,7 +113,6 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             progressLabel = "Yükleme arka planda başladı. İlerlemeyi bildirimlerden takip edebilirsin."
             error = null
         } catch (failure: Exception) {
-            YouTubeUploadVault.remove(context.applicationContext, YouTubeUploadVault.tokenKey(jobId))
             uploading = false
             error = failure.message ?: "Arka plan yüklemesi başlatılamadı."
         }
@@ -124,8 +122,8 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             try {
-                val token = YouTubeUploadAuthorization.readAuthorizationResult(context, result.data)
-                startUpload(token)
+                YouTubeUploadAuthorization.readAuthorizationResult(context, result.data)
+                startUpload()
             } catch (failure: Exception) {
                 uploading = false
                 error = failure.message ?: "YouTube yetkilendirmesi tamamlanamadı."
@@ -285,7 +283,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             YouTubeUploadAuthorization.request(
                                 host,
                                 authorizationLauncher,
-                                onAuthorized = ::startUpload,
+                                onAuthorized = { startUpload() },
                                 onError = { failure ->
                                     uploading = false
                                     error = failure.message ?: "YouTube yetkilendirmesi başarısız."
