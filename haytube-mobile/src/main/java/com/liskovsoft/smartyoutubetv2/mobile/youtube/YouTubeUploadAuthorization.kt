@@ -101,7 +101,7 @@ object YouTubeUploadAuthorization {
     fun selectedExternalAccountChannelId(): String? {
         val selected = MediaServiceManager.instance().getSelectedAccount() as? YouTubeAccount ?: return null
         if (!selected.usesExternalOAuth()) return null
-        return selected.pageIdToken?.takeIf { it.isNotBlank() }
+        return runCatching { selected.pageIdToken?.takeIf { it.isNotBlank() } }.getOrNull()
     }
 
     /** Confirms that the actual upload token resolves to HayTube's selected channel. */
