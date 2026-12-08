@@ -142,16 +142,13 @@ class YouTubeUploadWorker(
     }
 
     private fun acquireUploadToken(externalAccountId: String?, expectedChannelId: String?): String {
-        val token = YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext, externalAccountId)
         if (!externalAccountId.isNullOrBlank()) {
-            YouTubeUploadAuthorization.verifyExternalUploadChannel(
-                token,
-                expectedChannelId ?: throw IllegalStateException("Seçili YouTube kanalı doğrulanamadı."),
+            throw IllegalStateException(
+                "Harici Google hesabında gerçek YouTube kanal kimliği doğrulanamadığı için yükleme durduruldu.",
             )
         }
-        return token
+        return YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext, null)
     }
-
     private fun isAuthorizationExpired(error: IllegalStateException): Boolean {
         val message = error.message.orEmpty().lowercase()
         return message.contains("yetkisi sona erdi") ||
