@@ -16,8 +16,8 @@ import com.liskovsoft.youtubeapi.service.YouTubeSignInService
 /**
  * Requests the narrow YouTube Data API permission only when the user starts an upload.
  *
- * The access token is intentionally returned to the caller and is not persisted here.
- * Callers must keep it in memory and reacquire it through [request] when it expires.
+ * The access token is intentionally returned to the caller and is never persisted.
+ * Background upload workers reacquire it from the same selected account when required.
  */
 object YouTubeUploadAuthorization {
     const val UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"

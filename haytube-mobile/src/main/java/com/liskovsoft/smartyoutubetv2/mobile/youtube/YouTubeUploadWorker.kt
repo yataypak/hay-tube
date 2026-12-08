@@ -36,12 +36,8 @@ class YouTubeUploadWorker(
         // Never fall back to a previously cached short-lived access token.
         // If the system authenticator cannot refresh it, stop and ask the user
         // to reopen HayTube and complete authorization instead of retrying stale credentials.
-        val token = runCatching {
-            YouTubeUploadAuthorization.acquireTokenForWorker(
-                applicationContext,
-                inputData.getString(KEY_EXTERNAL_ACCOUNT_ID),
-            )
-        }.getOrElse { error ->
+        val externalAccountId = inputData.getString(KEY_EXTERNAL_ACCOUNT_ID)
+        var token = runCatching { acquireUploadToken(externalAccountId) }.getOrElse { error ->
             return fail(error.message ?: "YouTube izni yenilenemedi. HayTube'yu açıp yeniden yetkilendirin.")
         }
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
@@ -61,47 +57,71 @@ class YouTubeUploadWorker(
             setForegroundAsync(createForegroundInfo(0, "Yükleme hazırlanıyor…")).get()
             var videoId = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.videoKey(jobId))
             if (videoId.isNullOrBlank()) {
-                val uploader = YouTubeResumableUploader(
-                    resolver = applicationContext.contentResolver,
-                    accessToken = token,
-                    onProgress = { sent, total ->
-                        val percent = if (total > 0) (sent * 100 / total).toInt() else 0
-                        setProgressAsync(workDataOf(KEY_PROGRESS to percent))
-                        setForegroundAsync(createForegroundInfo(percent, "Video yükleniyor…"))
-                    },
-                    onSessionReady = { session ->
-                        YouTubeUploadVault.put(
-                            applicationContext,
-                            YouTubeUploadVault.sessionKey(jobId),
-                            session,
+                var result: YouTubeResumableUploader.Result? = null
+                var sessionUrl = YouTubeUploadVault.get(
+                    applicationContext,
+                    YouTubeUploadVault.sessionKey(jobId),
+                )
+                var authRefreshAttempted = false
+                while (result == null) {
+                    val uploader = YouTubeResumableUploader(
+                        resolver = applicationContext.contentResolver,
+                        accessToken = token,
+                        onProgress = { sent, total ->
+                            val percent = if (total > 0) (sent * 100 / total).toInt() else 0
+                            setProgressAsync(workDataOf(KEY_PROGRESS to percent))
+                            setForegroundAsync(createForegroundInfo(percent, "Video yükleniyor…"))
+                        },
+                        onSessionReady = { session ->
+                            sessionUrl = session
+                            YouTubeUploadVault.put(
+                                applicationContext,
+                                YouTubeUploadVault.sessionKey(jobId),
+                                session,
+                            )
+                        },
+                    )
+                    activeUploader = uploader
+                    try {
+                        result = uploader.upload(
+                            videoUri = videoUri,
+                            mimeType = mimeType,
+                            metadata = YouTubeResumableUploader.Metadata(
+                                title = title,
+                                description = description,
+                                tags = tags,
+                                privacyStatus = privacy,
+                                madeForKids = madeForKids,
+                            ),
+                            existingSessionUrl = sessionUrl,
                         )
-                    },
-                )
-                activeUploader = uploader
-                val result = uploader.upload(
-                    videoUri = videoUri,
-                    mimeType = mimeType,
-                    metadata = YouTubeResumableUploader.Metadata(
-                        title = title,
-                        description = description,
-                        tags = tags,
-                        privacyStatus = privacy,
-                        madeForKids = madeForKids,
-                    ),
-                    existingSessionUrl = YouTubeUploadVault.get(
-                        applicationContext,
-                        YouTubeUploadVault.sessionKey(jobId),
-                    ),
-                )
-                activeUploader = null
-                videoId = result.videoId
+                    } catch (error: IllegalStateException) {
+                        if (authRefreshAttempted || !isAuthorizationExpired(error)) throw error
+                        // Keep the same resumable session and the original Google account.
+                        // The uploader queries YouTube's acknowledged byte range on resume.
+                        authRefreshAttempted = true
+                        token = acquireUploadToken(externalAccountId)
+                    } finally {
+                        activeUploader = null
+                    }
+                }
+                videoId = result!!.videoId
                 YouTubeUploadVault.put(applicationContext, YouTubeUploadVault.videoKey(jobId), videoId)
             }
 
             if (thumbnailUri != null) {
                 setForegroundAsync(createForegroundInfo(100, "Küçük resim yükleniyor…")).get()
-                YouTubeThumbnailUploader(applicationContext.contentResolver, token)
-                    .upload(videoId!!, thumbnailUri)
+                try {
+                    YouTubeThumbnailUploader(applicationContext.contentResolver, token)
+                        .upload(videoId!!, thumbnailUri)
+                } catch (error: IllegalStateException) {
+                    if (!isAuthorizationExpired(error)) throw error
+                    // The video is already created; refresh the same account's token
+                    // and retry only the thumbnail operation once.
+                    token = acquireUploadToken(externalAccountId)
+                    YouTubeThumbnailUploader(applicationContext.contentResolver, token)
+                        .upload(videoId!!, thumbnailUri)
+                }
             }
 
             YouTubeUploadVault.clearJob(applicationContext, jobId)
@@ -118,6 +138,16 @@ class YouTubeUploadWorker(
         } catch (error: Exception) {
             fail(error.message ?: "Video yüklenemedi.")
         }
+    }
+
+    private fun acquireUploadToken(externalAccountId: String?): String =
+        YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext, externalAccountId)
+
+    private fun isAuthorizationExpired(error: IllegalStateException): Boolean {
+        val message = error.message.orEmpty().lowercase()
+        return message.contains("yetkisi sona erdi") ||
+            message.contains("yeniden yetkilendirme") ||
+            message.contains("access token")
     }
 
     private fun fail(message: String): Result {
