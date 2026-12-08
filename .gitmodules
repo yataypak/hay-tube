@@ -4,3 +4,4 @@
 [submodule "MediaServiceCore"]
 	path = MediaServiceCore
 	url = https://github.com/yataypak/MediaServiceCore
+	branch = haytube-google-auth
