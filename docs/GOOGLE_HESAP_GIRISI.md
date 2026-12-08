@@ -38,7 +38,7 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 
 - Telefon/tablet uygulamasında `MobileApplication.onCreate()` ortak servis sağlayıcısını kaydetmek için uygun başlangıç noktasıdır.
 - TV uygulamasında karşılığı `MainApplication.onCreate()` metodudur.
-- Her iki uygulama da `ExternalOAuthActivityHost.register(this)` çağırır. Köprü `Application.ActivityLifecycleCallbacks` ile öndeki Activity'yi izler, yalnızca `WeakReference` tutar ve Activity duraklatıldığında/yok edildiğinde referansı temizler. Sağlayıcı, Activity'yi yalnızca kullanıcı arayüzü açan çağrıyı başlatırken almalı; statik/güçlü referansla saklamamalıdır.
+- Her iki uygulama da `ExternalOAuthActivityHost.register(this)` çağırır. Köprünün Activity resume/pause davranışını denetleyen Robolectric birim testi eklendi (`ExternalOAuthActivityHostTest`). Test henüz CI kotası nedeniyle çalıştırılamadı. Köprü `Application.ActivityLifecycleCallbacks` ile öndeki Activity'yi izler, yalnızca `WeakReference` tutar ve Activity duraklatıldığında/yok edildiğinde referansı temizler. Sağlayıcı, Activity'yi yalnızca kullanıcı arayüzü açan çağrıyı başlatırken almalı; statik/güçlü referansla saklamamalıdır.
 - Her iki uygulamanın Activity tabanı `common/.../MotherActivity.java` sınıfından gelir; bu sınıf `FragmentActivity` türevidir.
 - `MotherActivity`, eski `onActivityResult` akışı için `addOnResult()` geri çağırım köprüsü sunar. Credential Manager akışında bu eski köprüye ihtiyaç olduğu varsayılmamalı; kullanılan API'nin kendi çağrı/iptal modeline uyulmalıdır.
 - Telefon/tablet giriş ekranı `CodeActivity` tabanlıdır ve yalnızca mevcut YouTube cihaz kodu akışını gösterir. Google hesabı seçimi bu ekrana eklenmiş değildir.
