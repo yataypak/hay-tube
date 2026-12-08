@@ -88,6 +88,14 @@ abstract class CodeActivity : ScreenActivity() {
             Surface(modifier = Modifier.fillMaxWidth().widthIn(max = 480.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 if (code == null) {
                     CircularProgressIndicator(Modifier.padding(32.dp))
+                } else if (url.isNullOrBlank()) {
+                    Text(
+                        code,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
                 } else {
                     SelectionContainer {
                         FitText(
