@@ -111,7 +111,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 }
             };
             hostActivity.addOnResult(resultCallback[0]);
-            emitter.setCancellable(() -> hostActivity.removeOnResult(resultCallback));
+            emitter.setCancellable(() -> hostActivity.removeOnResult(resultCallback[0]));
             activity.runOnUiThread(() -> {
                 if (emitter.isDisposed()) {
                     return;
