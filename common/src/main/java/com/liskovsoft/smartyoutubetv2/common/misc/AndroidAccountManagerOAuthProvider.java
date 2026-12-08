@@ -74,7 +74,13 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
 
             MotherActivity hostActivity = (MotherActivity) activity;
             MotherActivity.OnResult resultCallback = (requestCode, resultCode, data) -> {
-                if (requestCode != REQUEST_CHOOSE_ACCOUNT || emitter.isDisposed()) {
+                if (emitter.isDisposed()) {
+                    return;
+                }
+                if (requestCode != REQUEST_CHOOSE_ACCOUNT) {
+                    // MotherActivity dispatches a shared callback snapshot for every activity
+                    // result. Re-register when another component's request code arrives.
+                    hostActivity.addOnResult(resultCallback);
                     return;
                 }
                 if (resultCode != Activity.RESULT_OK || data == null) {
