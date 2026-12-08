@@ -110,7 +110,15 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
     public Single<List<ExternalOAuthAccount>> getAccounts() {
         return Single.fromCallable(() -> {
             List<ExternalOAuthAccount> result = new ArrayList<>();
-            for (Map.Entry<String, Account> entry : mKnownAccounts.entrySet()) {
+            Map<String, Account> accounts = new ConcurrentHashMap<>(mKnownAccounts);
+            try {
+                for (Account account : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
+                    accounts.put(ACCOUNT_ID_PREFIX + account.name, account);
+                }
+            } catch (SecurityException ignored) {
+                // The system account picker remains available even when account enumeration is restricted.
+            }
+            for (Map.Entry<String, Account> entry : accounts.entrySet()) {
                 Account account = entry.getValue();
                 result.add(new ExternalOAuthAccount(entry.getKey(), account.name, account.name, null));
             }
@@ -121,9 +129,15 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
     @Override
     public Single<ExternalOAuthToken> requestToken(String accountId, List<String> scopes) {
         return Single.fromCallable(() -> {
+            if (accountId == null || !accountId.startsWith(ACCOUNT_ID_PREFIX)
+                    || accountId.length() <= ACCOUNT_ID_PREFIX.length()) {
+                throw new IllegalArgumentException("Google hesap kimliği geçersiz.");
+            }
+            String accountName = accountId.substring(ACCOUNT_ID_PREFIX.length());
             Account account = mKnownAccounts.get(accountId);
             if (account == null) {
-                throw new IllegalStateException("Google hesabı uygulama oturumunda bulunamadı. Yeniden giriş yapın.");
+                // Reconstruct the account handle after process restart; the token itself stays in AccountManager.
+                account = new Account(accountName, GOOGLE_ACCOUNT_TYPE);
             }
             String token = mAccountManager.peekAuthToken(account, tokenType(scopes));
             if (TextUtils.isEmpty(token)) {
