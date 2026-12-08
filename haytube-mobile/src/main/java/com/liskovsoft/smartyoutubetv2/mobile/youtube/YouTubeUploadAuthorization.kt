@@ -12,9 +12,6 @@ import com.google.android.gms.tasks.Tasks
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
 import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * Requests the narrow YouTube Data API permission only when the user starts an upload.
@@ -97,37 +94,12 @@ object YouTubeUploadAuthorization {
         return count
     }
 
-    /** Returns the selected channel's page ID from HayTube's account identity. */
-    fun selectedExternalAccountChannelId(): String? {
-        val selected = MediaServiceManager.instance().getSelectedAccount() as? YouTubeAccount ?: return null
-        if (!selected.usesExternalOAuth()) return null
-        return runCatching { selected.pageIdToken?.takeIf { it.isNotBlank() } }.getOrNull()
-    }
-
-    /** Confirms that the actual upload token resolves to HayTube's selected channel. */
-    fun verifyExternalUploadChannel(accessToken: String, expectedChannelId: String) {
-        require(accessToken.isNotBlank()) { "YouTube erişim izni bulunamadı." }
-        require(expectedChannelId.isNotBlank()) { "Seçili YouTube kanal kimliği doğrulanamadı." }
-        val connection = (URL("https://www.googleapis.com/youtube/v3/channels?part=id&mine=true").openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 20000
-            readTimeout = 30000
-            setRequestProperty("Authorization", "Bearer $accessToken")
-            setRequestProperty("Accept", "application/json")
-        }
-        try {
-            val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw IllegalStateException("YouTube kanal doğrulaması başarısız (HTTP $code): ${body.take(300)}")
-            val items = JSONObject(body).optJSONArray("items") ?: throw IllegalStateException("YouTube API kanal bilgisi döndürmedi.")
-            if (items.length() != 1) throw IllegalStateException("Google yetkilendirmesi tek ve kesin bir YouTube kanalı göstermiyor. Yanlış kanala yükleme önlendi.")
-            val actualChannelId = items.optJSONObject(0)?.optString("id").orEmpty()
-            if (actualChannelId != expectedChannelId) throw IllegalStateException("Google yetkilendirmesindeki YouTube kanalı HayTube'da seçili kanalla eşleşmiyor. Yanlış kanala yükleme önlendi.")
-        } finally {
-            connection.disconnect()
-        }
-    }
+    /**
+     * The internal pageIdToken is not a YouTube Data API channel ID.
+     * Until the account model exposes a verified channelId, external-account uploads
+     * must remain disabled rather than risk publishing to a different channel.
+     */
+    fun selectedExternalAccountChannelId(): String? = null
     /** Obtain the upload token for the exact Google account selected inside HayTube. */
     fun acquireTokenForWorker(context: Context, externalAccountId: String?): String {
         if (!externalAccountId.isNullOrBlank()) {
