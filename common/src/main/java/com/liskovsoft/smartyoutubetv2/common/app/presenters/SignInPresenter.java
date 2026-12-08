@@ -52,7 +52,6 @@ public class SignInPresenter extends BasePresenter<SignInView> {
 
         if (mPresenter == null) {
             mPresenter = YTSignInPresenter.instance(getContext());
-            //throw new IllegalStateException("At least one nested sign in presenter should be initialized.");
         }
 
         mPresenter.setView(getView());
@@ -74,7 +73,10 @@ public class SignInPresenter extends BasePresenter<SignInView> {
     }
 
     public void start() {
-        getViewManager().startView(SignInView.class);
+        // Mark the selected provider before opening SignInView. The view can be
+        // initialized synchronously by the view manager and must see this flag.
         doWait(true);
+        mPresenter = null;
+        getViewManager().startView(SignInView.class);
     }
 }
