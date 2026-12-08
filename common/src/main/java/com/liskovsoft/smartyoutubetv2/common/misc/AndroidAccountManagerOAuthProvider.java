@@ -4,6 +4,7 @@ import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.os.Bundle;
 import android.text.TextUtils;
 
@@ -81,13 +82,30 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 Account account = new Account(accountName, accountType);
                 String accountId = accountIdFor(account);
                 mKnownAccounts.put(accountId, account);
-                requestInteractiveToken(activity, account, accountId, scopes, emitter);
+                try {
+                    requestInteractiveToken(activity, account, accountId, scopes, emitter);
+                } catch (Exception error) {
+                    if (!emitter.isDisposed()) {
+                        emitter.onError(new IllegalStateException(
+                                "Google YouTube izni başlatılamadı: " + safeMessage(error), error));
+                    }
+                }
             };
             hostActivity.addOnResult(resultCallback);
             emitter.setCancellable(() -> hostActivity.removeOnResult(resultCallback));
             activity.runOnUiThread(() -> {
-                if (!emitter.isDisposed()) {
+                if (emitter.isDisposed()) {
+                    return;
+                }
+                try {
                     hostActivity.startActivityForResult(picker, REQUEST_CHOOSE_ACCOUNT);
+                } catch (ActivityNotFoundException | SecurityException error) {
+                    hostActivity.removeOnResult(resultCallback);
+                    if (!emitter.isDisposed()) {
+                        emitter.onError(new IllegalStateException(
+                                "Bu cihazda Android Google hesap seçicisi bulunamadı. GmsCore/microG kurulumunu kontrol edin.",
+                                error));
+                    }
                 }
             });
         });
