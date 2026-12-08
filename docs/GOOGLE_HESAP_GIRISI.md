@@ -20,6 +20,8 @@ AuthorizationClient tek başına hesap e-posta/ad bilgisini sağlamaz. Google do
 - Sign in with Google: https://developer.android.com/identity/sign-in/credential-manager-siwg
 - AuthorizationClient: https://developer.android.com/identity/authorization
 
+OAuth izin penceresi UI gerektirebileceğinden, `selectAccount(scopes)` hesap seçimiyle birlikte istenen YouTube kapsamı için gerekli kullanıcı onayını tamamlamalıdır. `requestToken()` etkileşimsiz olmalı; medya katmanı token isteğini IO iş parçacığında yapar. Bu ayrım, arka plan iş parçacığından izin ekranı açma hatasını önler.
+
 Erişim anahtarları kısa ömürlüdür. Kalıcı depoya yazılmamalı; gerektiğinde sağlayıcıdan yeniden alınmalıdır. Sunucu tarafı uzun süreli erişim gerekiyorsa ayrıca OAuth sunucu istemcisi ve güvenli sunucu kodu değişimi gerekir.
 
 ## GmsCore / microG / ReVanced uyumluluğu
