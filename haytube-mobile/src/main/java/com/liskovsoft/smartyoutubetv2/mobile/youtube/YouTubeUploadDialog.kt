@@ -4,10 +4,14 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import java.util.concurrent.TimeUnit
+import java.util.UUID
+import org.json.JSONArray
 import java.util.concurrent.atomic.AtomicReference
 
 private val privacyOptions = listOf(
@@ -54,9 +61,10 @@ private val privacyOptions = listOf(
 fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
-    val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     var videoUri by remember { mutableStateOf<Uri?>(null) }
+    var videoUriPersisted by remember { mutableStateOf(false) }
+    var queued by remember { mutableStateOf(false) }
     var thumbnailUri by remember { mutableStateOf<Uri?>(null) }
     var thumbnailName by remember { mutableStateOf("") }
     var fileName by remember { mutableStateOf("") }
@@ -71,60 +79,47 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var progressLabel by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
-    var cancelling by remember { mutableStateOf(false) }
     var completed by remember { mutableStateOf(false) }
-    val uploaderRef = remember { AtomicReference<YouTubeResumableUploader?>(null) }
-    val thumbnailRef = remember { AtomicReference<Uri?>(null) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
 
     fun startUpload(token: String) {
         val pending = pendingUpload.get() ?: return
-        val uploader = YouTubeResumableUploader(
-            resolver = context.contentResolver,
-            accessToken = token,
-            onProgress = { sent, total ->
-                mainHandler.post {
-                    progress = (sent.toDouble() / total.toDouble()).toFloat().coerceIn(0f, 1f)
-                    progressLabel = "${(progress * 100).toInt()}% yüklendi"
-                }
-            },
-        )
-        uploaderRef.set(uploader)
-        Thread({
-            try {
-                val result = uploader.upload(pending.first, pending.second, pending.third)
-                val selectedThumbnail = thumbnailRef.get()
-                if (selectedThumbnail != null) {
-                    mainHandler.post { progressLabel = "Video yüklendi, küçük resim gönderiliyor…" }
-                    try {
-                        YouTubeThumbnailUploader(context.contentResolver, token).upload(result.videoId, selectedThumbnail)
-                    } catch (thumbnailFailure: Exception) {
-                        throw IllegalStateException(
-                            "Video yüklendi (kimlik: ${result.videoId}) ancak küçük resim yüklenemedi: ${thumbnailFailure.message}",
-                            thumbnailFailure,
-                        )
-                    }
-                }
-                mainHandler.post {
-                    uploading = false
-                            completed = true
-                    progress = 1f
-                    progressLabel = if (selectedThumbnail != null) {
-                        "Video ve küçük resim yüklendi. Video kimliği: ${result.videoId}"
-                    } else {
-                        "Video yüklendi. Video kimliği: ${result.videoId}"
-                    }
-                }
-            } catch (failure: Exception) {
-                mainHandler.post {
-                    uploading = false
-                    cancelling = false
-                    error = failure.message ?: "Video yüklenirken bilinmeyen bir hata oluştu."
-                }
-            }
-        }, "HayTube-YouTube-Upload").start()
+        val selectedVideo = videoUri ?: return
+        val jobId = UUID.randomUUID().toString()
+        try {
+            YouTubeUploadVault.put(context.applicationContext, YouTubeUploadVault.tokenKey(jobId), token)
+            val tagArray = JSONArray()
+            pending.third.tags.forEach(tagArray::put)
+            val input = androidx.work.Data.Builder()
+                .putString(YouTubeUploadWorker.KEY_JOB_ID, jobId)
+                .putString(YouTubeUploadWorker.KEY_VIDEO_URI, selectedVideo.toString())
+                .putString(YouTubeUploadWorker.KEY_THUMBNAIL_URI, thumbnailUri?.toString())
+                .putString(YouTubeUploadWorker.KEY_MIME_TYPE, pending.second)
+                .putString(YouTubeUploadWorker.KEY_TITLE, pending.third.title)
+                .putString(YouTubeUploadWorker.KEY_DESCRIPTION, pending.third.description)
+                .putString(YouTubeUploadWorker.KEY_TAGS, tagArray.toString())
+                .putString(YouTubeUploadWorker.KEY_PRIVACY, pending.third.privacyStatus)
+                .putBoolean(YouTubeUploadWorker.KEY_KIDS, pending.third.madeForKids)
+                .build()
+            val request = OneTimeWorkRequestBuilder<YouTubeUploadWorker>()
+                .setInputData(input)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .addTag("haytube-youtube-upload")
+                .build()
+            WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                "haytube-youtube-upload-$jobId", ExistingWorkPolicy.KEEP, request,
+            )
+            uploading = false
+            queued = true
+            progressLabel = "Yükleme arka planda başladı. İlerlemeyi bildirimlerden takip edebilirsin."
+            error = null
+        } catch (failure: Exception) {
+            YouTubeUploadVault.remove(context.applicationContext, YouTubeUploadVault.tokenKey(jobId))
+            uploading = false
+            error = failure.message ?: "Arka plan yüklemesi başlatılamadı."
+        }
     }
-
     val authorizationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
@@ -134,12 +129,10 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                 startUpload(token)
             } catch (failure: Exception) {
                 uploading = false
-                cancelling = false
                 error = failure.message ?: "YouTube yetkilendirmesi tamamlanamadı."
             }
         } else {
             uploading = false
-            cancelling = false
             error = "YouTube yükleme izni verilmedi."
         }
     }
@@ -149,13 +142,18 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     ) { uri ->
         if (uri != null) {
             videoUri = uri
+            videoUriPersisted = false
             try {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
                 )
+                videoUriPersisted = true
             } catch (_: SecurityException) {
-                // Some document providers grant a temporary but still usable URI.
+                videoUriPersisted = false
+                videoUri = null
+                error = "Bu dosya sağlayıcısı kalıcı erişim izni vermedi. Videoyu cihazın yerel galerisine kaydedip yeniden seç."
+                return@rememberLauncherForActivityResult
             }
             mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
             fileName = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -178,10 +176,12 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                     android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
                 )
             } catch (_: SecurityException) {
-                // Temporary read grants remain usable for this upload.
+                thumbnailUri = null
+                thumbnailName = ""
+                error = "Küçük resim için kalıcı dosya erişimi alınamadı. İstersen küçük resimsiz devam edebilirsin."
+                return@rememberLauncherForActivityResult
             }
             thumbnailName = uri.lastPathSegment?.substringAfterLast('/') ?: "Küçük resim seçildi"
-            thumbnailRef.set(uri)
             error = null
         }
     }
@@ -250,7 +250,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                     Checkbox(checked = madeForKids, onCheckedChange = { madeForKids = it }, enabled = !uploading)
                     Text("Çocuklara özel içerik")
                 }
-                if (uploading || completed) {
+                if (uploading || queued || completed) {
                     LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                     Text(progressLabel, style = MaterialTheme.typography.bodySmall)
                 }
@@ -259,19 +259,13 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            if (completed) {
+            if (queued || completed) {
                 TextButton(onClick = onDismiss) { Text("Kapat") }
             } else if (uploading) {
-                TextButton(onClick = {
-                    if (!cancelling) {
-                        cancelling = true
-                        uploaderRef.get()?.cancel()
-                        error = "Yükleme durduruluyor; devam eden ağ isteğinin güvenle bitmesi bekleniyor."
-                    }
-                }, enabled = !cancelling) { Text(if (cancelling) "İptal ediliyor…" else "İptal et") }
+                TextButton(onClick = onDismiss) { Text("Arka planda sürdür") }
             } else {
                 Button(
-                    enabled = videoUri != null && title.isNotBlank() && activity != null,
+                    enabled = videoUri != null && videoUriPersisted && title.isNotBlank() && activity != null,
                     onClick = {
                         val uri = videoUri ?: return@Button
                         val metadata = YouTubeResumableUploader.Metadata(
@@ -282,13 +276,11 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             madeForKids = madeForKids,
                         )
                         pendingUpload.set(Triple(uri, mimeType, metadata))
-                        thumbnailRef.set(thumbnailUri)
                         uploading = true
                         error = null
                         val host = activity
                         if (host == null) {
                             uploading = false
-                            cancelling = false
                             error = "Bu ekranda Google yetkilendirmesi başlatılamadı."
                         } else {
                             YouTubeUploadAuthorization.request(
@@ -297,7 +289,6 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                                 onAuthorized = ::startUpload,
                                 onError = { failure ->
                                     uploading = false
-                                    cancelling = false
                                     error = failure.message ?: "YouTube yetkilendirmesi başarısız."
                                 },
                             )
@@ -307,7 +298,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             }
         },
         dismissButton = {
-            if (!uploading && !completed) TextButton(onClick = onDismiss) { Text("Vazgeç") }
+            if (!uploading && !queued && !completed) TextButton(onClick = onDismiss) { Text("Vazgeç") }
         },
     )
 }
