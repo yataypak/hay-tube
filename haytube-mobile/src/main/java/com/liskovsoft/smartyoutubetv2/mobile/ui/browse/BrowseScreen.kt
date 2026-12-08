@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.filled.Check
 import com.liskovsoft.smartyoutubetv2.common.R as CommonR
 import com.liskovsoft.smartyoutubetv2.mobile.ui.about.AboutSheet
+import com.liskovsoft.smartyoutubetv2.mobile.ui.about.UpdateCenterSheet
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.TextFields
@@ -392,6 +393,7 @@ private fun ChannelsStrip(content: SectionContent, presenter: BrowsePresenter) {
 private fun SettingsList(items: List<SettingsItem>) {
     val activity = LocalContext.current as? BrowseActivity
     var showAbout by remember { mutableStateOf(false) }
+    var showUpdateCenter by remember { mutableStateOf(false) }
     var showSubtitleAppearance by remember { mutableStateOf(false) }
     var showAudioLanguageDialog by remember { mutableStateOf(false) }
     var settingsQuery by rememberSaveable { mutableStateOf("") }
@@ -419,6 +421,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         }
     }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
+    if (showUpdateCenter) UpdateCenterSheet(onDismiss = { showUpdateCenter = false })
     if (showSubtitleAppearance) SubtitleAppearanceDialog(onDismiss = { showSubtitleAppearance = false })
     if (showAudioLanguageDialog) AudioLanguageDialog(onDismiss = { showAudioLanguageDialog = false })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
@@ -457,7 +460,7 @@ private fun SettingsList(items: List<SettingsItem>) {
             item {
                 Text(stringResource(R.string.mobile_haytube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
             }
-            item { ListItem(modifier = Modifier.clickable { activity.checkForUpdates() }, headlineContent = { Text(stringResource(R.string.mobile_check_updates)) }, supportingContent = { Text(BuildConfig.VERSION_NAME) }, leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) }) }
+            item { ListItem(modifier = Modifier.clickable { showUpdateCenter = true }, headlineContent = { Text(stringResource(R.string.update_center_title)) }, supportingContent = { Text(stringResource(R.string.mobile_update_center_desc)) }, leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) }) }
             item {
                 val prefs = MobilePrefs.instance(activity)
                 ListItem(

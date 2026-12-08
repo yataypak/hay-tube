@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -117,12 +116,6 @@ fun AboutSheet(onDismiss: () -> Unit) {
             )
 
             Header(stringResource(R.string.mobile_about_links))
-            ListItem(
-                modifier = Modifier.clickable { (context as? Activity)?.let { UpdateChecker.check(it, manual = true) } },
-                colors = transparent,
-                leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) },
-                headlineContent = { Text(stringResource(R.string.mobile_check_updates)) },
-            )
             LinkItem(Icons.Outlined.Code, stringResource(R.string.mobile_about_source), REPO)
             LinkItem(Icons.Outlined.NewReleases, stringResource(R.string.mobile_about_releases), "$REPO/releases")
             LinkItem(Icons.Outlined.BugReport, stringResource(R.string.mobile_about_issues), "$REPO/issues")

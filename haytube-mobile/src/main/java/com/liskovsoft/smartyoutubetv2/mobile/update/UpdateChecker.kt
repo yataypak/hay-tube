@@ -90,7 +90,7 @@ object UpdateChecker {
         deliverPendingIfAllowed(activity)
     }
 
-    fun check(activity: Activity, manual: Boolean) {
+    fun check(activity: Activity, manual: Boolean, onResult: ((String) -> Unit)? = null) {
         if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_checking))
         Thread {
             val result: Any? = try { fetchLatest() } catch (e: Exception) { e }
@@ -102,8 +102,9 @@ object UpdateChecker {
                 }
                 val release = result as? Release
                 when {
-                    result is Exception -> if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_error))
+                    result is Exception -> { onResult?.invoke(activity.getString(R.string.mobile_update_error)); if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_error)) }
                     release != null && isNewer(release.version, BuildConfig.VERSION_NAME) -> {
+                        onResult?.invoke(activity.getString(R.string.mobile_update_available, release.version))
                         if (manual) {
                             showDialog(activity, release)
                         } else {
@@ -113,7 +114,7 @@ object UpdateChecker {
                             }
                         }
                     }
-                    manual -> MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME))
+                    manual -> { onResult?.invoke(activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME)); MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME)) }
                 }
             }
         }.start()

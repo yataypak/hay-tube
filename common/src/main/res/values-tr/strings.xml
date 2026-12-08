@@ -759,4 +759,15 @@
     <string name="lite_mode_desc">Arka plan resimleri, kartlarda video önizlemeleri, kayan başlıklar ve sarma küçük resimleri olmadan, daha küçük bir video arabelleğiyle.</string>
     <string name="pip_close_action">Küçük ekranı kapat</string>
     <string name="pip_close_action_description">Ekran içinde ekran video penceresini kapat</string>
+    <string name="update_center_title">Güncelleme Merkezi</string>
+    <string name="update_center_status">Sürüm bilgisi</string>
+    <string name="update_center_installed_version">Yüklü sürüm: %1$s</string>
+    <string name="update_center_platform">HayTube resmî güncelleme kanalı</string>
+    <string name="update_center_auto_title">Otomatik güncelleme denetimi</string>
+    <string name="update_center_auto_off">Kapalı</string>
+    <string name="update_center_auto_on">Yeni sürüm bulunduğunda uygulama içinde göster</string>
+    <string name="update_center_auto_notify">Bildirim gönder</string>
+    <string name="update_center_check_now">Güncellemeleri denetle</string>
+    <string name="update_center_last_changes">Son sürümdeki yenilikler</string>
+    <string name="update_center_releases">Tüm sürümleri görüntüle</string>
 </resources>

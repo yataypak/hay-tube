@@ -181,4 +181,8 @@
     <string name="mobile_audio_language">Ses dili</string>
     <string name="mobile_audio_language_original">Orijinal dil</string>
     <string name="mobile_audio_language_desc">Bulunabildiğinde bu dildeki ses parçalarını tercih et.</string>
+    <string name="mobile_update_center_desc">HayTube için sürüm ve yenilik yönetimi</string>
+    <string name="mobile_update_center_ready">Güncelleme denetimi için hazır</string>
+    <string name="update_center_current_version">Yüklü sürüm</string>
+    <string name="update_center_details">Yeni sürümleri kontrol edin, yenilikleri inceleyin ve uygulamanızı güncel tutun.</string>
 </resources>
