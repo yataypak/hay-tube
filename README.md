@@ -20,10 +20,12 @@ HayTube; dokunmatik cihazlar ve televizyonlar için ayrı, yerel Android arayüz
 
 ## Kaynak kodu
 
-Aktif HayTube geliştirme çalışmaları bu daldadır:
+Aktif HayTube geliştirme çalışmaları `haytube-adaptation` dalındadır:
 
 - [HayTube geliştirme dalını görüntüle](https://gitlab.com/paketlemesistemleri/hay-tube/-/tree/haytube-adaptation)
 - [Değişiklikleri ve geliştirme geçmişini görüntüle](https://gitlab.com/paketlemesistemleri/hay-tube/-/commits/haytube-adaptation)
+
+> Not: GitLab deposunun varsayılan dalı henüz `main` olarak ayarlı. Güncel HayTube uygulama kaynakları için yukarıdaki geliştirme dalını seçin.
 
 ## Uygulama paketleri
 
