@@ -37,8 +37,7 @@ class YouTubeUploadWorker(
         // If the system authenticator cannot refresh it, stop and ask the user
         // to reopen HayTube and complete authorization instead of retrying stale credentials.
         val externalAccountId = inputData.getString(KEY_EXTERNAL_ACCOUNT_ID)
-        val expectedChannelId = inputData.getString(KEY_EXPECTED_CHANNEL_ID)
-        var token = runCatching { acquireUploadToken(externalAccountId, expectedChannelId) }.getOrElse { error ->
+        var token = runCatching { acquireUploadToken(externalAccountId) }.getOrElse { error ->
             return fail(error.message ?: "YouTube izni veya kanal doğrulaması tamamlanamadı. HayTube'yu açıp yeniden deneyin.")
         }
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
@@ -141,7 +140,7 @@ class YouTubeUploadWorker(
         }
     }
 
-    private fun acquireUploadToken(externalAccountId: String?, expectedChannelId: String?): String {
+    private fun acquireUploadToken(externalAccountId: String?): String {
         if (!externalAccountId.isNullOrBlank()) {
             throw IllegalStateException(
                 "Harici Google hesabında gerçek YouTube kanal kimliği doğrulanamadığı için yükleme durduruldu.",
@@ -207,7 +206,6 @@ class YouTubeUploadWorker(
     companion object {
         const val KEY_JOB_ID = "job_id"
         const val KEY_EXTERNAL_ACCOUNT_ID = "external_account_id"
-        const val KEY_EXPECTED_CHANNEL_ID = "expected_channel_id"
         const val KEY_VIDEO_URI = "video_uri"
         const val KEY_THUMBNAIL_URI = "thumbnail_uri"
         const val KEY_MIME_TYPE = "mime_type"
