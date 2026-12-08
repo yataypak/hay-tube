@@ -2,6 +2,10 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 
 import android.annotation.TargetApi;
 import android.app.PictureInPictureParams;
+import android.app.PendingIntent;
+import android.app.RemoteAction;
+import android.content.Intent;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.InputDevice;
@@ -20,6 +24,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import java.util.Collections;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 
 /**
@@ -30,6 +36,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
  */
 public class PlaybackActivity extends LeanbackActivity {
     private static final String TAG = PlaybackActivity.class.getSimpleName();
+    private static final String ACTION_CLOSE_PIP = "com.haytube.tv.action.CLOSE_PIP";
+    private static final int REQUEST_CLOSE_PIP = 7421;
     private static final float GAMEPAD_TRIGGER_INTENSITY_ON = 0.5f;
     // Off-condition slightly smaller for button debouncing.
     private static final float GAMEPAD_TRIGGER_INTENSITY_OFF = 0.45f;
@@ -44,6 +52,17 @@ public class PlaybackActivity extends LeanbackActivity {
                 getSupportFragmentManager().findFragmentByTag(getString(R.string.playback_tag));
         if (fragment instanceof PlaybackFragment) {
             mPlaybackFragment = (PlaybackFragment) fragment;
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+
+        // Android TV sends the PiP close action back to this single-instance activity.
+        if (intent != null && ACTION_CLOSE_PIP.equals(intent.getAction()) && isInPipMode()) {
+            finishReally();
         }
     }
 
@@ -140,6 +159,25 @@ public class PlaybackActivity extends LeanbackActivity {
                 try {
                     if (Build.VERSION.SDK_INT >= 26) {
                         PictureInPictureParams.Builder params = new PictureInPictureParams.Builder();
+
+                        // Android TV exposes RemoteAction items in the PiP system controls.
+                        // Without an explicit close action, D-pad users cannot focus a close button.
+                        Intent closeIntent = new Intent(this, PlaybackActivity.class);
+                        closeIntent.setAction(ACTION_CLOSE_PIP);
+                        closeIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        PendingIntent closePendingIntent = PendingIntent.getActivity(
+                                this,
+                                REQUEST_CLOSE_PIP,
+                                closeIntent,
+                                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                        );
+                        RemoteAction closeAction = new RemoteAction(
+                                Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+                                getString(R.string.pip_close_action),
+                                getString(R.string.pip_close_action_description),
+                                closePendingIntent
+                        );
+                        params.setActions(Collections.singletonList(closeAction));
                         enterPictureInPictureMode(params.build());
                     } else {
                         enterPictureInPictureMode();

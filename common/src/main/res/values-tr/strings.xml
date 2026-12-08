@@ -757,4 +757,6 @@
     <string name="video_backdrop">Seçilen videonun arka plan resmi</string>
     <string name="lite_mode">Hafif mod (yavaş TV\'ler)</string>
     <string name="lite_mode_desc">Arka plan resimleri, kartlarda video önizlemeleri, kayan başlıklar ve sarma küçük resimleri olmadan, daha küçük bir video arabelleğiyle.</string>
+    <string name="pip_close_action">Küçük ekranı kapat</string>
+    <string name="pip_close_action_description">Ekran içinde ekran video penceresini kapat</string>
 </resources>

@@ -759,4 +759,6 @@
     <string name="video_backdrop">Background image of the selected video</string>
     <string name="lite_mode">Lite mode (slow TVs)</string>
     <string name="lite_mode_desc">No background images, video previews on cards, scrolling titles or seek thumbnails, and a smaller video buffer.</string>
+    <string name="pip_close_action">Close mini player</string>
+    <string name="pip_close_action_description">Close the picture-in-picture video window</string>
 </resources>
