@@ -1153,10 +1153,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         updatePlaylistsStyle();
         updateSections();
 
-        // Reload the active section with the newly selected account's authorization.
-        if (mCurrentSection != null) {
-            updateCurrentSection();
-        }
     }
 
     public Video getCurrentVideo() {
