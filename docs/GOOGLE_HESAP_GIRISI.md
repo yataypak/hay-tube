@@ -91,3 +91,6 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 - Bu düzeltme MediaServiceCore `haytube-google-auth` dalına `39399de0f90f23c283ff3ce40ecb38ec66236d0e` commit'iyle işlendi. HayTube CI alt modülü bu dalın güncel ucundan çekiyor; yine de derleme ve cihaz testi yapılmadan doğrulanmış kabul edilmemelidir.
 
 - Uygulama başlangıcında seçili hesap harici OAuth hesabıysa ilk token yenileme artık `Schedulers.io()` üzerinde başlatılır; GmsCore/AccountManager beklemesi ana iş parçacığında yapılmaz. Diğer çalışma zamanı `checkAuth()` çağrılarının tüm UI yolları ayrıca denetlenmelidir.
+
+- `YouTubeSignInService.isSigned()` artık harici OAuth sağlayıcısının kayıtlı olmasını tek başına yeterli saymaz; seçili Google hesabı için gerçek Authorization başlığı kurulmuş ve Retrofit başlığıyla eşleşiyor olmalıdır. Böylece başlangıç token yenilemesi sürerken veya yenileme başarısızken arayüzün hesabı yanlışlıkla oturum açık göstermesi önlenir.
+- Abonelik (`getSubscriptions`) ve izleme geçmişi (`getHistory`) gözlemlenebilir metotları ortak `checkSigned()` yolundan geçer; kontrol gerçek API isteğinden hemen önce yetkilendirme başlıklarını günceller. Ancak uygulama tarafındaki gözlemci zamanlayıcısı ve cihaz üstü API yanıtları henüz test edilmedi.
