@@ -151,15 +151,6 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                     accounts.put(entry.getKey(), new Account((String) entry.getValue(), GOOGLE_ACCOUNT_TYPE));
                 }
             }
-            try {
-                for (Account account : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
-                    String id = accountIdFor(account);
-                    accounts.put(id, account);
-                    mAccountPrefs.edit().putString(id, account.name).apply();
-                }
-            } catch (SecurityException ignored) {
-                // The system account picker remains available even when account enumeration is restricted.
-            }
             for (Map.Entry<String, Account> entry : accounts.entrySet()) {
                 Account account = entry.getValue();
                 result.add(new ExternalOAuthAccount(entry.getKey(), account.name, account.name, null));
@@ -183,21 +174,6 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 if (!TextUtils.isEmpty(accountName)) {
                     account = new Account(accountName, GOOGLE_ACCOUNT_TYPE);
                     mKnownAccounts.put(accountId, account);
-                }
-            }
-            if (account == null) {
-                // Last chance: resolve the opaque ID against accounts visible to this app.
-                try {
-                    for (Account candidate : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
-                        if (accountId.equals(accountIdFor(candidate))) {
-                            account = candidate;
-                            mKnownAccounts.put(accountId, candidate);
-                            mAccountPrefs.edit().putString(accountId, candidate.name).apply();
-                            break;
-                        }
-                    }
-                } catch (SecurityException ignored) {
-                    // Account visibility is controlled by Android/GmsCore.
                 }
             }
             if (account == null) {
