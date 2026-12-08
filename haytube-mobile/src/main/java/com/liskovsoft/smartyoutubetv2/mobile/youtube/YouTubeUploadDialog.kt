@@ -54,8 +54,8 @@ private val privacyOptions = listOf(
 )
 
 /**
- * Native video upload UI. Upload work runs off the main thread; OAuth tokens
- * remain in memory only and are never written to preferences or disk.
+ * Native video upload UI. WorkManager keeps uploads alive outside this screen;
+ * OAuth tokens and resumable session URLs are stored only in encrypted app storage.
  */
 @Composable
 fun YouTubeUploadDialog(onDismiss: () -> Unit) {
@@ -75,7 +75,6 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var privacy by remember { mutableStateOf("private") }
     var privacyMenu by remember { mutableStateOf(false) }
     var madeForKids by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf(0f) }
     var progressLabel by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
@@ -251,7 +250,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                     Text("Çocuklara özel içerik")
                 }
                 if (uploading || queued || completed) {
-                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Text(progressLabel, style = MaterialTheme.typography.bodySmall)
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
