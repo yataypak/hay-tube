@@ -189,7 +189,8 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
             mExternalSignInAction.dispose();
         }
 
-        mExternalSignInAction = provider.selectAccount()
+        mExternalSignInAction = provider.selectAccount(
+                        YouTubeSignInService.instance().getExternalOAuthScopes())
                 .flatMap(account -> YouTubeSignInService.instance()
                         .signInWithExternalAccount(account)
                         .firstOrError()
