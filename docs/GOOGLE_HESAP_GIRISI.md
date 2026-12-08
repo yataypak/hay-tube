@@ -7,42 +7,47 @@
 - Hesap ayarları, gerçek bir `ExternalOAuthTokenProvider` kaydedilmediği sürece GmsCore giriş düğmesini göstermez.
 - Telefon/tablet ve TV uygulamalarında henüz çalışan bir Google sağlayıcısı kaydedilmemiştir. Doğrudan Google girişi tamamlanmış değildir.
 
-## Google Identity neden tek başına yeterli değil?
+## Google Identity mimarisi
 
-Android `AuthorizationClient`, istenen kapsam için erişim anahtarı döndürür; seçilen hesabın e-posta/ad gibi kimlik bilgilerini döndürmez. Android dokümantasyonu hesap kimliği için Credential Manager ile ayrıca oturum açılmasını önerir.
+Android tarafında iki ayrı işlem gerekir:
 
-- Yetkilendirme: https://developer.android.com/identity/authorization
-- AuthorizationClient: https://developers.google.com/android/reference/com/google/android/gms/auth/api/identity/AuthorizationClient
+1. Hesap kimliği: Credential Manager / Sign in with Google üzerinden Google ID Token ve hesap profilini almak.
+2. YouTube API yetkisi: AuthorizationClient ile `https://www.googleapis.com/auth/youtube` kapsamını istemek.
 
-Bu nedenle sağlayıcı iki işlemi birlikte yönetmelidir:
-
-1. Hesap seçimi ve kimlik doğrulama: Credential Manager / Google kimlik bilgisi.
-2. YouTube Data API yetkisi: AuthorizationClient ile `https://www.googleapis.com/auth/youtube` kapsamı.
+AuthorizationClient tek başına hesap e-posta/ad bilgisini sağlamaz. Google dokümanları oturum açma ve API yetkilendirmesini ayrı akışlar olarak tanımlar:
+- Credential Manager / Sign in with Google: https://developer.android.com/identity/sign-in/credential-manager
+- Sign in with Google: https://developer.android.com/identity/sign-in/credential-manager-siwg
+- AuthorizationClient: https://developer.android.com/identity/authorization
 
 Erişim anahtarları kısa ömürlüdür. Kalıcı depoya yazılmamalı; gerektiğinde sağlayıcıdan yeniden alınmalıdır. Sunucu tarafı uzun süreli erişim gerekiyorsa ayrıca OAuth sunucu istemcisi ve güvenli sunucu kodu değişimi gerekir.
 
-## GmsCore / ReVanced uyumluluğu
+## GmsCore / microG / ReVanced uyumluluğu
 
-ReVanced'ın çalışma biçimi, uygulamaya yalnızca `play-services-auth` bağımlılığı eklemekten ibaret değildir. ReVanced, YouTube uygulamasına GmsCore destek yamaları uygular. GmsCore hesap doğrulama desteği de kısmi olabilir.
+ReVanced'ın çalışma biçimi, uygulamaya yalnızca `play-services-auth` bağımlılığı eklemekten ibaret değildir. ReVanced, YouTube uygulamasına GmsCore destek yamaları uygular. HayTube kendi paket kimlikleriyle (`com.haytube.app`, `com.haytube.tv`) çalıştığından YouTube'a özel yamaların otomatik uygulanmış olduğu varsayılamaz.
 
+Araştırma notları:
+- microG kaynak kodunda Google ID Credential Manager sağlayıcı servisi bulunuyor: https://github.com/microg/GmsCore/blob/master/play-services-core/src/main/AndroidManifest.xml
+- microG sürüm notları Android Credential Manager için FIDO/passkey desteğini belgeliyor; bu, Google ID Token akışının bütün sürümlerde sorunsuz olduğu anlamına gelmez: https://github.com/microg/GmsCore/releases
+- 2026 tarihli bir uyumluluk raporu, bazı GmsCore/microG türevlerinde `GetGoogleIdOption` akışının açılıp hemen kapanabildiğini bildiriyor: https://github.com/MorpheApp/MicroG-RE/issues/346
 - ReVanced GmsCore giriş duyurusu: https://dev.revanced.app/announcements?id=19-gmscore-updated-and-login-fixed
-- microG API uyumluluk durumu: https://github.com/microg/GmsCore/wiki/Implementation-Status
 
-HayTube kendi paket kimlikleriyle (`com.haytube.app`, `com.haytube.tv`) çalıştığından ReVanced'ın YouTube'a özel yamalarının otomatik olarak HayTube'ya uygulanmış olduğu varsayılamaz. Her iki uygulama kimliği ve imza için gerçek cihaz testi gerekir.
+Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyecek. Google Play services bulunan telefon, microG/GmsCore bulunan telefon ve Xiaomi Mi Box üzerinde ayrı ayrı hesap seçimi, iptal ve token alma testi gerekir. Cihazda hangi sağlayıcının kurulu/etkin olduğu da test raporuna yazılmalıdır.
 
-## Uygulama tarafında doğrulanan entegrasyon noktaları
+## Depoda doğrulanan entegrasyon noktaları ve eksikler
 
 - Telefon/tablet uygulamasında `MobileApplication.onCreate()` ortak servis sağlayıcısını kaydetmek için uygun başlangıç noktasıdır.
 - TV uygulamasında karşılığı `MainApplication.onCreate()` metodudur.
-- Telefon/tablet giriş ekranı `CodeActivity` tabanlıdır. Mevcut yükleme yetkilendirmesi `ActivityResultLauncher` kullanıyor; ancak bazı ekranlar eski `onActivityResult` düzenini koruyor. Yeni sağlayıcı bağlanmadan önce gerçek Activity taban sınıfının sonuç yönlendirmesi kontrol edilmelidir.
-- TV giriş ekranı `LeanbackActivity` tabanlıdır. Bu sınıfta Activity Result API için özel bir yönlendirme görünmüyor; TV akışı D-pad uyumlu ayrı bir başlatma/sonuç işleyicisi gerektirir.
-- Telefon uygulamasındaki `play-services-auth:22.0.0` bağımlılığı yalnızca yükleme yetkilendirmesinde kullanılıyor. TV modülünde bu bağımlılık yok. Yalnızca bağımlılık eklemek Google hesabı girişini etkinleştirmez.
-- Depoda OAuth istemci kimliği ve uygulama imza yapılandırması doğrulanmamıştır. Gerçek Google kimlik doğrulaması için paket kimlikleriyle eşleşen OAuth yapılandırması gerekir; istemci kimliği veya gizli anahtar uydurulmamalıdır.
+- Telefon/tablet giriş ekranı `CodeActivity` tabanlıdır. Mevcut yükleme yetkilendirmesi `ActivityResultLauncher` kullanıyor; yeni hesap seçimi akışı bu ekrandan ayrı tutulmalıdır.
+- TV giriş ekranı `LeanbackActivity` tabanlıdır. TV akışı D-pad uyumlu ayrı bir başlatma/sonuç işleyicisi gerektirir.
+- Telefon uygulamasındaki `play-services-auth:22.0.0` bağımlılığı yalnızca YouTube yükleme yetkilendirmesinde kullanılıyor. TV modülünde bu bağımlılık yok. Yalnızca bağımlılık eklemek Google hesabı girişini etkinleştirmez.
+- Depoda `google-services.json`, OAuth istemci kimliği, `default_web_client_id` veya `client_id` yapılandırması bulunamadı. Gerçek Google kimlik doğrulaması için Google Cloud projesinde uygulama paketleri ve imza sertifikalarıyla eşleşen OAuth istemcileri gerekir.
+- Uygulama kimlikleri: telefon/tablet `com.haytube.app`; TV `com.haytube.tv` (ayrıca beta/F-Droid varyantları vardır). Debug ve dağıtım imzalarının SHA-1 parmak izleri ayrıca tanımlanmalıdır. Gizli anahtarlar kaynak koduna yazılmamalı; gerekiyorsa CI değişkenleri kullanılmalıdır.
+- Google Cloud projesi veya OAuth istemci kimliği uydurulmamalıdır. Bu yapılandırma mevcut değilse gerçek hesap sağlayıcısı güvenli biçimde tamamlanamaz.
 
 ## Uygulama sırası
 
-1. Google OAuth / Credential Manager yapılandırmasını (uygulama kimlikleri ve imza parmak izleri dahil) tanımla.
-2. Credential Manager ve GmsCore/microG uyumluluğunu gerçek cihazda doğrula; desteklenmeyen akışa göre sahte giriş ekranı oluşturma.
+1. Google Cloud / Google Auth Platform projesini ve uygulama OAuth istemcilerini yapılandır.
+2. Google Play services ve microG/GmsCore sürümlerinde Credential Manager Google ID Token uyumluluğunu gerçek cihazda doğrula.
 3. Ortak arayüzün gerçek hesap seçimi, iptal ve hata durumlarını karşılayan sağlayıcısını oluştur.
 4. Sağlayıcıyı telefon/tablet uygulamasına kaydet ve test et.
 5. Aynı arayüzü TV uygulamasına kaydet; hesap seçimini D-pad ile test et.
