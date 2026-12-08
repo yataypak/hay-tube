@@ -184,4 +184,13 @@
     <string name="mobile_audio_language">Audio language</string>
     <string name="mobile_audio_language_original">Original language</string>
     <string name="mobile_audio_language_desc">Prefer audio tracks in this language when available.</string>
+    <!-- Mobile update center -->
+    <string name="mobile_update_center_ready">Güncellemeler denetlenmeye hazır</string>
+    <string name="mobile_update_center_desc">HayTube için yeni sürümleri denetleyin ve yenilikleri görüntüleyin.</string>
+    <string name="update_center_current_version">Yüklü sürüm</string>
+    <string name="update_center_details">Yeni sürüm ve değişiklik bilgilerini kontrol edin.</string>
+    <string name="mobile_update_channel">HayTube güncellemeleri</string>
+    <string name="mobile_update_channel_desc">Yeni HayTube sürümleri hakkında bildirimler</string>
+    <string name="mobile_update_notification_title">HayTube %1$s güncellemesi</string>
+    <string name="mobile_update_notification_text">Yeni HayTube sürümü yayınlandı.</string>
 </resources>
