@@ -32,12 +32,13 @@ class YouTubeUploadWorker(
 
     override fun doWork(): Result {
         val jobId = inputData.getString(KEY_JOB_ID) ?: return Result.failure()
-        val storedToken = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.tokenKey(jobId))
-            ?: return fail("YouTube yetkilendirmesi bulunamadı. Yeniden izin verin.")
+        // Never fall back to a previously cached short-lived access token.
+        // If the system authenticator cannot refresh it, stop and ask the user
+        // to reopen HayTube and complete authorization instead of retrying stale credentials.
         val token = runCatching {
             YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext)
-        }.getOrElse { storedToken }.also {
-            YouTubeUploadVault.put(applicationContext, YouTubeUploadVault.tokenKey(jobId), it)
+        }.getOrElse { error ->
+            return fail(error.message ?: "YouTube izni yenilenemedi. HayTube'yu açıp yeniden yetkilendirin.")
         }
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
             ?: return Result.failure()
