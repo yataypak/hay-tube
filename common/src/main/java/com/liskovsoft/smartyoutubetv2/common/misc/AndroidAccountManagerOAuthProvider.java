@@ -1,0 +1,148 @@
+package com.liskovsoft.smartyoutubetv2.common.misc;
+
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+
+import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthAccount;
+import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthToken;
+import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthTokenProvider;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import io.reactivex.Single;
+
+/**
+ * Google account bridge backed by Android AccountManager (GmsCore/microG).
+ *
+ * Account selection and consent are delegated to the system authenticator. Access tokens
+ * remain in AccountManager's cache; this class never persists them in app preferences.
+ */
+public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTokenProvider {
+    private static final String GOOGLE_ACCOUNT_TYPE = "com.google";
+    private static final int REQUEST_CHOOSE_ACCOUNT = 0x4A71;
+    private static final String ACCOUNT_ID_PREFIX = "google:";
+    private final ActivityLookup mActivityLookup;
+    private final AccountManager mAccountManager;
+    private final Map<String, Account> mKnownAccounts = new ConcurrentHashMap<>();
+
+    public interface ActivityLookup {
+        Activity get();
+    }
+
+    public AndroidAccountManagerOAuthProvider(android.content.Context context, ActivityLookup activityLookup) {
+        mAccountManager = AccountManager.get(context.getApplicationContext());
+        mActivityLookup = activityLookup;
+    }
+
+    @Override
+    public Single<ExternalOAuthAccount> selectAccount(List<String> scopes) {
+        return Single.create(emitter -> {
+            Activity activity = mActivityLookup.get();
+            if (activity == null) {
+                emitter.onError(new IllegalStateException("Google hesabı seçmek için açık bir ekran gerekli."));
+                return;
+            }
+            if (!(activity instanceof MotherActivity)) {
+                emitter.onError(new IllegalStateException("Bu ekran Google hesap seçimini başlatamıyor."));
+                return;
+            }
+
+            Intent picker = AccountManager.newChooseAccountIntent(
+                    null, new String[]{GOOGLE_ACCOUNT_TYPE}, null, true,
+                    "HayTube için Google hesabını seçin", null, null, null);
+
+            ((MotherActivity) activity).addOnResult((requestCode, resultCode, data) -> {
+                if (requestCode != REQUEST_CHOOSE_ACCOUNT || emitter.isDisposed()) {
+                    return;
+                }
+                if (resultCode != Activity.RESULT_OK || data == null) {
+                    emitter.onError(new IllegalStateException("Google hesap seçimi iptal edildi."));
+                    return;
+                }
+
+                String accountName = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+                String accountType = data.getStringExtra(AccountManager.KEY_ACCOUNT_TYPE);
+                if (TextUtils.isEmpty(accountName) || !GOOGLE_ACCOUNT_TYPE.equals(accountType)) {
+                    emitter.onError(new IllegalStateException("Geçerli bir Google hesabı seçilmedi."));
+                    return;
+                }
+
+                Account account = new Account(accountName, accountType);
+                String accountId = ACCOUNT_ID_PREFIX + account.name;
+                mKnownAccounts.put(accountId, account);
+                requestInteractiveToken(activity, account, accountId, scopes, emitter);
+            });
+            ((MotherActivity) activity).startActivityForResult(picker, REQUEST_CHOOSE_ACCOUNT);
+        });
+    }
+
+    private void requestInteractiveToken(Activity activity, Account account, String accountId,
+                                         List<String> scopes,
+                                         io.reactivex.SingleEmitter<ExternalOAuthAccount> emitter) {
+        String tokenType = tokenType(scopes);
+        mAccountManager.getAuthToken(account, tokenType, null, activity, future -> {
+            try {
+                Bundle result = future.getResult();
+                String token = result != null ? result.getString(AccountManager.KEY_AUTHTOKEN) : null;
+                if (TextUtils.isEmpty(token)) {
+                    emitter.onError(new IllegalStateException(
+                            "Google YouTube izni vermedi. Hesap izinlerini kontrol edip tekrar deneyin."));
+                    return;
+                }
+                emitter.onSuccess(new ExternalOAuthAccount(accountId, account.name, account.name, null));
+            } catch (Exception error) {
+                if (!emitter.isDisposed()) {
+                    emitter.onError(new IllegalStateException(
+                            "Google hesabı yetkilendirilemedi: " + safeMessage(error), error));
+                }
+            }
+        }, null);
+    }
+
+    @Override
+    public Single<List<ExternalOAuthAccount>> getAccounts() {
+        return Single.fromCallable(() -> {
+            List<ExternalOAuthAccount> result = new ArrayList<>();
+            for (Map.Entry<String, Account> entry : mKnownAccounts.entrySet()) {
+                Account account = entry.getValue();
+                result.add(new ExternalOAuthAccount(entry.getKey(), account.name, account.name, null));
+            }
+            return result;
+        });
+    }
+
+    @Override
+    public Single<ExternalOAuthToken> requestToken(String accountId, List<String> scopes) {
+        return Single.fromCallable(() -> {
+            Account account = mKnownAccounts.get(accountId);
+            if (account == null) {
+                throw new IllegalStateException("Google hesabı uygulama oturumunda bulunamadı. Yeniden giriş yapın.");
+            }
+            String token = mAccountManager.peekAuthToken(account, tokenType(scopes));
+            if (TextUtils.isEmpty(token)) {
+                throw new IllegalStateException("Google erişim izni sona erdi. Hesabı yeniden bağlayın.");
+            }
+            // Expiry is owned by the system authenticator. Do not invent an expiry timestamp.
+            return new ExternalOAuthToken(token, "Bearer", 0);
+        });
+    }
+
+    private static String tokenType(List<String> scopes) {
+        if (scopes == null || scopes.isEmpty()) {
+            throw new IllegalArgumentException("En az bir Google OAuth kapsamı gerekli.");
+        }
+        return "oauth2:" + TextUtils.join(" ", scopes);
+    }
+
+    private static String safeMessage(Exception error) {
+        String message = error.getLocalizedMessage();
+        return TextUtils.isEmpty(message) ? error.getClass().getSimpleName() : message;
+    }
+}
