@@ -1,11 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.mobile.update
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -33,6 +35,11 @@ object UpdateChecker {
     private const val PREFS = "haytube_update"
     private const val KEY_LAST_CHECK = "last_check"
     private const val KEY_LAST_NOTIFIED = "last_notified_version"
+    private const val KEY_PENDING_VERSION = "pending_version"
+    private const val KEY_PENDING_NOTES = "pending_notes"
+    private const val KEY_PENDING_URL = "pending_url"
+    private const val KEY_PERMISSION_REQUESTED = "notification_permission_requested"
+    const val NOTIFICATION_PERMISSION_REQUEST = 8412
     private const val DAY_MS = 24 * 60 * 60 * 1000L
     private const val CHANNEL_ID = "haytube_updates"
     private const val NOTIFICATION_ID = 4101
@@ -41,9 +48,46 @@ object UpdateChecker {
     private class Release(val version: String, val notes: String, val apkUrl: String)
 
     fun checkOnStart(activity: Activity) {
+        deliverPendingIfAllowed(activity)
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (System.currentTimeMillis() - prefs.getLong(KEY_LAST_CHECK, 0) < DAY_MS) return
         check(activity, manual = false)
+    }
+
+    fun onNotificationPermissionResult(activity: Activity, requestCode: Int, grantResults: IntArray) {
+        if (requestCode != NOTIFICATION_PERMISSION_REQUEST) return
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            deliverPendingIfAllowed(activity)
+        }
+    }
+
+    private fun deliverPendingIfAllowed(activity: Activity) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val version = prefs.getString(KEY_PENDING_VERSION, null) ?: return
+        val notes = prefs.getString(KEY_PENDING_NOTES, "").orEmpty()
+        val url = prefs.getString(KEY_PENDING_URL, "") ?: ""
+        if (prefs.getString(KEY_LAST_NOTIFIED, null) == version) return
+        if (showUpdateNotification(activity, Release(version, notes, url))) {
+            prefs.edit().putString(KEY_LAST_NOTIFIED, version)
+                .remove(KEY_PENDING_VERSION).remove(KEY_PENDING_NOTES).remove(KEY_PENDING_URL).apply()
+        }
+    }
+
+    private fun queueUpdateNotification(activity: Activity, release: Release) {
+        val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_PENDING_VERSION, release.version)
+            .putString(KEY_PENDING_NOTES, release.notes).putString(KEY_PENDING_URL, release.apkUrl).apply()
+        if (Build.VERSION.SDK_INT >= 33 &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            if (!prefs.getBoolean(KEY_PERMISSION_REQUESTED, false)) {
+                prefs.edit().putBoolean(KEY_PERMISSION_REQUESTED, true).apply()
+                activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_PERMISSION_REQUEST)
+            }
+            return
+        }
+        deliverPendingIfAllowed(activity)
     }
 
     fun check(activity: Activity, manual: Boolean) {
@@ -65,8 +109,7 @@ object UpdateChecker {
                         } else {
                             val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                             if (prefs.getString(KEY_LAST_NOTIFIED, null) != release.version) {
-                                prefs.edit().putString(KEY_LAST_NOTIFIED, release.version).apply()
-                                showUpdateNotification(activity, release)
+                                queueUpdateNotification(activity, release)
                             }
                         }
                     }
@@ -118,7 +161,9 @@ object UpdateChecker {
         return false
     }
 
-    private fun showUpdateNotification(activity: Activity, release: Release) {
+    private fun showUpdateNotification(activity: Activity, release: Release): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
         val manager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
@@ -143,8 +188,9 @@ object UpdateChecker {
             .build()
         try {
             NotificationManagerCompat.from(activity).notify(NOTIFICATION_ID, notification)
+            return true
         } catch (_: SecurityException) {
-            // Android 13+: notifications may be disabled by the user or permission may not be granted.
+            return false
         }
     }
 
