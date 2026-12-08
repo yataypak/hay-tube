@@ -105,3 +105,12 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 - Arka plan işçisi erişim token'ını Android AccountManager/GmsCore üzerinden tam bu hesap için yeniden alır. Böylece yükleme sırasında cihazdaki varsayılan veya başka bir Google hesabına sessizce geçilmez.
 - Eski YouTube cihaz kodu oturumları için mevcut AuthorizationClient yükleme yolu korunmuştur.
 - Bu değişiklik kaynak kodunda doğrulandı; GitLab CI kotası dolu olduğu için derleme işi başlatılamadı. Gerçek cihazda Google hesabı/kanal eşleşmesi ve yükleme testi henüz yapılmadı.
+
+
+## Kanal seçimi ve video yükleme güvenliği (2026-12-08)
+
+- Harici Google hesabı bağlanırken YouTube'un hesap listesinde işaretlediği `isSelected` kanal artık korunuyor; listenin ilk kanalını gelişigüzel seçmiyor. Sunucu seçili kanal işaretini göndermeyen eski/eksik yanıtlarda yeni bağlanan hesabın ilk kanalı seçiliyor. MediaServiceCore commit'i: `6eebdd79cec93024d194335f79ac53c8fe777d86`; eksik işaret durumundaki yeni hesap seçimi de `c439a207e4e8a8a9f6b29c5e6343f0b8b8b5f98c` ile güvenceye alındı.
+- Video yükleme, Google hesabının OAuth token'ı ile YouTube Data API v3 `videos.insert` uç noktasını kullanıyor. HayTube'un iç YouTube kanal profiline ait `pageIdToken` bu Data API uç noktasında kanal seçici olarak desteklenmiyor. Dolayısıyla bir Google hesabında birden fazla kanal varsa, seçili kanalın hedef olacağını varsaymak güvenli değil.
+- Bu nedenle mobil yükleme ekranı, seçili harici Google hesabına bağlı kanal profili sayısını kontrol ediyor. Sayı tam olarak bir değilse yüklemeyi başlatmıyor ve yanlış kanala yükleme riskini açıklıyor. Tek kanal varsa yükleme aynı Google hesap kimliğiyle devam ediyor.
+- Bu koruma kasıtlıdır; çok kanallı yüklemeyi destekliyoruz izlenimi vermek yerine yanlış kanala video göndermeyi engeller. Tam çözüm için Google'ın YouTube Data API yetkilendirme modelinde Brand Account/kanal hedeflemesinin desteklenen yolu bulunmalı ve gerçek hesaplarda doğrulanmalıdır.
+- Bu değişiklikler kaynak koduna işlendi. GitLab CI kotası nedeniyle Android derlemesi ve gerçek cihaz testi doğrulanmış değildir.
