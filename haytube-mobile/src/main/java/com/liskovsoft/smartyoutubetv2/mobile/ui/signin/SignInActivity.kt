@@ -64,14 +64,16 @@ abstract class CodeActivity : ScreenActivity() {
         setContent {
             HayTubeTheme {
                 ScreenScaffold(title = screenTitle, onBack = { finish() }) {
-                    CodeScreen(code, url, fullUrl ?: url)
+                    CodeScreen(code, url, fullUrl ?: url, onRetry = retryAction())
                 }
             }
         }
     }
 
+    protected open fun retryAction(): (() -> Unit)? = null
+
     @Composable
-    private fun CodeScreen(code: String?, url: String?, openUrl: String?) {
+    private fun CodeScreen(code: String?, url: String?, openUrl: String?, onRetry: (() -> Unit)?) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -99,13 +101,18 @@ abstract class CodeActivity : ScreenActivity() {
             }
             // Stacked full width buttons: long translations never wrap inside a button
             Column(Modifier.fillMaxWidth().widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(enabled = code != null, onClick = { copyCode() }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(enabled = code != null && !url.isNullOrBlank(), onClick = { copyCode() }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.ContentCopy, null)
                     Text(stringResource(R.string.mobile_copy_code), Modifier.padding(start = 8.dp))
                 }
                 Button(enabled = openUrl != null, onClick = { openBrowser(openUrl) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.OpenInBrowser, null)
                     Text(stringResource(R.string.mobile_open_browser), Modifier.padding(start = 8.dp))
+                }
+                if (code != null && url.isNullOrBlank() && onRetry != null) {
+                    OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.mobile_sign_in_retry))
+                    }
                 }
             }
         }
@@ -131,6 +138,8 @@ class SignInActivity : CodeActivity(), SignInView {
     private lateinit var presenter: SignInPresenter
 
     override val screenTitle: String get() = getString(com.liskovsoft.smartyoutubetv2.common.R.string.settings_accounts)
+
+    override fun retryAction(): (() -> Unit)? = { presenter.retry() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

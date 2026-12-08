@@ -13,6 +13,7 @@
     <string name="mobile_open_browser">Tarayıcıda aç</string>
     <string name="mobile_copy_code">Kodu kopyala</string>
     <string name="mobile_code_copied">Kod kopyalandı</string>
+    <string name="mobile_sign_in_retry">Tekrar dene</string>
     <string name="mobile_sign_in_steps">Herhangi bir cihazda aşağıdaki adresi açın ve kodu girin.</string>
     <string name="mobile_play">Oynat</string>
     <string name="mobile_pause">Duraklat</string>

@@ -71,6 +71,13 @@ public class SignInPresenter extends BasePresenter<SignInView> {
         }
     }
 
+    /** Restart the current provider request without reopening the Activity. */
+    public void retry() {
+        if (mPresenter != null) {
+            mPresenter.onViewInitialized();
+        }
+    }
+
     private void doWait(boolean doWait) {
         mIsWaiting = doWait;
     }
