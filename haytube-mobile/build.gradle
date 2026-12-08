@@ -129,6 +129,7 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
     implementation 'androidx.multidex:multidex:' + multiDexVersion
     implementation 'androidx.work:work-runtime:' + workVersion
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
 
     // Jetpack Compose + Material 3 (adaptive navigation suite = bottom bar on phones, rail on tablets)

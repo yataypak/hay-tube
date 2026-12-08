@@ -6,7 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.work.CoroutineWorker
+import androidx.work.Worker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -20,9 +20,16 @@ import java.io.IOException
 class YouTubeUploadWorker(
     appContext: Context,
     params: WorkerParameters,
-) : CoroutineWorker(appContext, params) {
+) : Worker(appContext, params) {
 
-    override suspend fun doWork(): Result {
+    @Volatile private var activeUploader: YouTubeResumableUploader? = null
+
+    override fun onStopped() {
+        activeUploader?.cancel()
+        super.onStopped()
+    }
+
+    override fun doWork(): Result {
         val jobId = inputData.getString(KEY_JOB_ID) ?: return Result.failure()
         val token = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.tokenKey(jobId))
             ?: return Result.failure(workDataOf(KEY_ERROR to "YouTube yetkilendirmesi bulunamadı. Yeniden izin verin."))
@@ -40,7 +47,7 @@ class YouTubeUploadWorker(
         val thumbnailUri = inputData.getString(KEY_THUMBNAIL_URI)?.let(Uri::parse)
 
         return try {
-            setForeground(createForegroundInfo(0, "Yükleme hazırlanıyor…"))
+            setForegroundAsync(createForegroundInfo(0, "Yükleme hazırlanıyor…")).get()
             var videoId = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.videoKey(jobId))
             if (videoId.isNullOrBlank()) {
                 val uploader = YouTubeResumableUploader(
@@ -59,6 +66,7 @@ class YouTubeUploadWorker(
                         )
                     },
                 )
+                activeUploader = uploader
                 val result = uploader.upload(
                     videoUri = videoUri,
                     mimeType = mimeType,
@@ -74,12 +82,13 @@ class YouTubeUploadWorker(
                         YouTubeUploadVault.sessionKey(jobId),
                     ),
                 )
+                activeUploader = null
                 videoId = result.videoId
                 YouTubeUploadVault.put(applicationContext, YouTubeUploadVault.videoKey(jobId), videoId)
             }
 
             if (thumbnailUri != null) {
-                setForeground(createForegroundInfo(100, "Küçük resim yükleniyor…"))
+                setForegroundAsync(createForegroundInfo(100, "Küçük resim yükleniyor…")).get()
                 YouTubeThumbnailUploader(applicationContext.contentResolver, token)
                     .upload(videoId!!, thumbnailUri)
             }
