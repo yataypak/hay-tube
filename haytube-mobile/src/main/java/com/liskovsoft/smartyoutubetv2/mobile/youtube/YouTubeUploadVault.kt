@@ -23,13 +23,15 @@ internal object YouTubeUploadVault {
     )
 
     fun put(context: Context, key: String, value: String) {
-        prefs(context).edit().putString(key, value).apply()
+        check(prefs(context).edit().putString(key, value).commit()) {
+            "Güvenli yükleme durumu diske kaydedilemedi."
+        }
     }
 
     fun get(context: Context, key: String): String? = prefs(context).getString(key, null)
 
     fun remove(context: Context, key: String) {
-        prefs(context).edit().remove(key).apply()
+        prefs(context).edit().remove(key).commit()
     }
 
     fun clearJob(context: Context, jobId: String) {
@@ -37,7 +39,7 @@ internal object YouTubeUploadVault {
             .remove(tokenKey(jobId))
             .remove(sessionKey(jobId))
             .remove(videoKey(jobId))
-            .apply()
+            .commit()
     }
 
     fun tokenKey(jobId: String) = "token_$jobId"
