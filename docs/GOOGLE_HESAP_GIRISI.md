@@ -101,10 +101,11 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 
 ## Video yüklemede hesap eşleştirme (2026-12-08)
 
-- Harici Google/GmsCore oturumuyla giriş yapılmışsa yükleme işi, seçili YouTube kanalının harici Google hesap kimliğini (token veya parola olmayan sabit hesap tanıtıcısı) WorkManager verisine ekler.
-- Arka plan işçisi erişim token'ını Android AccountManager/GmsCore üzerinden tam bu hesap için yeniden alır. Böylece yükleme sırasında cihazdaki varsayılan veya başka bir Google hesabına sessizce geçilmez.
-- Eski YouTube cihaz kodu oturumları için mevcut AuthorizationClient yükleme yolu korunmuştur.
-- Bu değişiklik kaynak kodunda doğrulandı; GitLab CI kotası dolu olduğu için derleme işi başlatılamadı. Gerçek cihazda Google hesabı/kanal eşleşmesi ve yükleme testi henüz yapılmadı.
+- Harici Google/GmsCore oturumuyla giriş ve YouTube içerik erişimi, video yükleme yetkisinden ayrı tutulur.
+- İnceleme, MediaServiceCore `pageIdToken` değerinin YouTube Data API `channel.id` alanı olmadığını gösterdi. Bu değerle kanal eşleştirmesi yapmak yanlış kanala yükleme riski taşır.
+- Bu nedenle harici Google hesapları için video yükleme arayüzü ve WorkManager işçisi güvenli biçimde durdurur. Gerçek kanal kimliği hesap modeline eklenip API sonucu ile doğrulanmadan bu özellik açılmayacaktır.
+- Eski YouTube cihaz kodu/refresh-token oturumları için mevcut AuthorizationClient yükleme yolu korunur.
+- Bu güvenlik düzeltmesi kaynak koduna işlendi; GitLab CI kotası nedeniyle derleme ve gerçek cihaz testi henüz yapılamadı.
 
 
 ## Kanal seçimi ve video yükleme güvenliği (2026-12-08)
