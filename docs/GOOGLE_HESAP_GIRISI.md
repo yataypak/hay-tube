@@ -5,7 +5,7 @@
 - YouTube cihaz koduyla giriş akışı korunur ve yedek yöntemdir.
 - MediaServiceCore tarafında harici OAuth hesap modeli ve token sağlayıcı arayüzü vardır.
 - Her iki uygulama da `AndroidAccountManagerOAuthProvider` sağlayıcısını kaydeder. Sağlayıcı Android sistem Google hesap seçicisini açar, `com.google` hesabı üzerinden YouTube OAuth kapsamı için GmsCore/microG kimlik doğrulayıcısına başvurur ve erişim anahtarını yalnızca AccountManager önbelleğinde tutar. Uygulama tarafında token kalıcı depolanmaz. Hesap kimliği e-posta yerine SHA-256 özetiyle temsil edilir. Sağlayıcı henüz gerçek GMS/microG cihazlarında doğrulanmamıştır; Google hesabı görünürlüğü ve OAuth istemci kaydı cihaz/uygulama imzasına bağlı olabilir.
-- Telefon/tablet ve TV uygulamalarında henüz çalışan bir Google sağlayıcısı kaydedilmemiştir. Doğrudan Google girişi tamamlanmış değildir.
+- Telefon/tablet ve TV uygulamalarında Android AccountManager tabanlı Google sağlayıcısı kaydedilmiştir. Sistem hesap seçimi ve YouTube kapsamı izni kodlanmıştır; gerçek GMS/microG cihaz doğrulaması ve derleme hâlâ beklenmektedir.
 - Telefon/tablet ve TV uygulamalarında ortak `ExternalOAuthActivityHost` yaşam döngüsü köprüsü eklenmiş ve her iki `Application.onCreate()` metodundan kaydedilmiştir. Bu yalnızca öndeki Activity'yi zayıf referansla sunar; Google kimlik doğrulaması yapmaz.
 
 ## Google Identity mimarisi
@@ -56,12 +56,12 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 1. Google Cloud / Google Auth Platform projesini ve uygulama OAuth istemcilerini yapılandır.
 2. Google Play services ve microG/GmsCore sürümlerinde Credential Manager Google ID Token uyumluluğunu gerçek cihazda doğrula.
 3. Ortak Activity yaşam döngüsü köprüsünü her iki uygulamada kaydet. **Tamamlandı:** `ExternalOAuthActivityHost` iki Application sınıfında da kayıtlı.
-4. Ortak arayüzün gerçek hesap seçimi, iptal ve hata durumlarını karşılayan sağlayıcısını oluştur.
-5. Sağlayıcıyı telefon/tablet uygulamasına kaydet ve test et.
-6. Aynı arayüzü TV uygulamasına kaydet; hesap seçimini D-pad ile test et.
-7. Token süresi dolduğunda yeniden yetkilendirme, hesap değiştirme ve kaldırma senaryolarını test et.
-8. YouTube kanal listesini, abonelikleri ve kullanıcı verilerini gerçek hesapla doğrula.
-9. Google sağlayıcısı bulunmadığında cihaz kodu akışını yedek olarak tut.
+4. **Tamamlandı (kod düzeyinde):** Ortak AccountManager sağlayıcısını oluştur; hesap seçimi, iptal ve hata durumlarını bağla.
+5. **Tamamlandı (kod düzeyinde):** Sağlayıcıyı telefon/tablet ve TV uygulamalarına kaydet.
+6. **Bekliyor:** Google Play services ve microG/GmsCore cihazlarında hesap seçimi ve token alma testleri.
+7. **Bekliyor:** Token yenileme, hesap değiştirme ve kaldırma senaryolarını gerçek cihazlarda doğrula.
+8. **Bekliyor:** YouTube kanal listesini, abonelikleri ve kullanıcı verilerini gerçek hesapla doğrula.
+9. Cihaz kodu akışını Google sağlayıcısı bulunmadığında yedek olarak koru.
 
 ## Kabul ölçütleri
 
@@ -83,3 +83,9 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 - Seçim penceresi iptal edilirse Activity geri çağrısı ve bekleyen token isteği temizleniyor. Activity sonuç dağıtımı callback listesinin değişmesinden etkilenmeyecek şekilde düzenlendi.
 - Android TV'de sistem hesap seçici Activity'si yoksa kullanıcıya açık hata veriliyor; TV cihazlarında gerçek GmsCore/microG testi henüz yapılmadı.
 - Derleme doğrulaması GitLab CI kota engeli nedeniyle yapılamadı. Bu entegrasyon henüz üretime hazır/cihazda doğrulanmış kabul edilmemelidir.
+
+
+## Hesap değiştirme güvenliği (2026-12-08)
+
+- MediaServiceCore `YouTubeSignInService.invalidateCache()` artık önbellek temizlenirken Retrofit ortak başlıklarından önceki hesaba ait `Authorization` ve `X-Goog-Pageid` değerlerini de kaldırır. Böylece hesap değişimi sonrasında yeni token alınana kadar eski hesaba ait başlıkların isteklerde kalması engellenir.
+- Bu düzeltme MediaServiceCore `haytube-google-auth` dalına `39399de0f90f23c283ff3ce40ecb38ec66236d0e` commit'iyle işlendi. HayTube CI alt modülü bu dalın güncel ucundan çekiyor; yine de derleme ve cihaz testi yapılmadan doğrulanmış kabul edilmemelidir.
