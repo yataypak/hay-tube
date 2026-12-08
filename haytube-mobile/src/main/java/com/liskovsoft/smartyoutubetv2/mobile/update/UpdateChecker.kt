@@ -244,6 +244,17 @@ object UpdateChecker {
                 } finally {
                     connection.disconnect()
                 }
+
+                // Never send an unrelated or corrupted APK to Android's installer.
+                if (!file.isFile || file.length() <= 0L) {
+                    throw IOException("İndirilen APK dosyası boş veya eksik")
+                }
+                val archive = context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+                    ?: throw IOException("İndirilen dosya geçerli bir APK değil")
+                if (archive.packageName != context.packageName) {
+                    throw IOException("İndirilen APK bu HayTube uygulamasıyla eşleşmiyor")
+                }
+
                 main.post { if (!activity.isFinishing && !activity.isDestroyed) install(activity, file) }
             } catch (_: Exception) {
                 main.post { if (!activity.isFinishing && !activity.isDestroyed) MessageHelpers.showMessage(activity, context.getString(R.string.mobile_update_error)) }

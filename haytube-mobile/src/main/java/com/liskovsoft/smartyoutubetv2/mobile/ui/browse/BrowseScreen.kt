@@ -397,8 +397,11 @@ private fun SettingsList(items: List<SettingsItem>) {
     var showSubtitleAppearance by remember { mutableStateOf(false) }
     var showAudioLanguageDialog by remember { mutableStateOf(false) }
     var settingsQuery by rememberSaveable { mutableStateOf("") }
+    // HayTube About is rendered beside the Update Center below, not duplicated
+    // at the end of the inherited SmartTube settings list.
     val filteredItems = remember(items, settingsQuery) {
-        if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true }
+        (if (settingsQuery.isBlank()) items else items.filter { it.title?.contains(settingsQuery.trim(), ignoreCase = true) == true })
+            .filterNot { it.imageResId == CommonR.drawable.settings_about }
     }
     val subtitleOptionsMatch = settingsQuery.isBlank() || listOf("altyazı", "altyazı görünümü", "boyut", "konum").any { it.contains(settingsQuery.trim(), ignoreCase = true) || settingsQuery.trim().contains(it, ignoreCase = true) }
     val audioOptionsMatch = settingsQuery.isBlank() || listOf("ses dili", "audio language", "ses", "dil").any { it.contains(settingsQuery.trim(), ignoreCase = true) || settingsQuery.trim().contains(it, ignoreCase = true) }
@@ -412,6 +415,7 @@ private fun SettingsList(items: List<SettingsItem>) {
             listOfNotNull(
                 R.string.mobile_haytube,
                 R.string.update_center_title,
+                CommonR.string.settings_about,
                 R.string.mobile_check_updates,
                 R.string.mobile_wifi_only,
                 R.string.mobile_wifi_only_desc,
@@ -462,6 +466,7 @@ private fun SettingsList(items: List<SettingsItem>) {
                 Text(stringResource(R.string.mobile_haytube), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp))
             }
             item { ListItem(modifier = Modifier.clickable { showUpdateCenter = true }, headlineContent = { Text(stringResource(R.string.update_center_title)) }, supportingContent = { Text(stringResource(R.string.mobile_update_center_desc)) }, leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) }) }
+            item { ListItem(modifier = Modifier.clickable { showAbout = true }, headlineContent = { Text(stringResource(CommonR.string.settings_about)) }, leadingContent = { Icon(Icons.Outlined.Info, null) }) }
             item {
                 val prefs = MobilePrefs.instance(activity)
                 ListItem(
