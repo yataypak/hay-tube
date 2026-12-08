@@ -4,6 +4,7 @@ import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.ActivityNotFoundException;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -34,6 +35,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
     private static final String ACCOUNT_ID_PREFIX = "google:";
     private final ActivityLookup mActivityLookup;
     private final AccountManager mAccountManager;
+    private final SharedPreferences mAccountPrefs;
     private final Map<String, Account> mKnownAccounts = new ConcurrentHashMap<>();
 
     public interface ActivityLookup {
@@ -41,7 +43,9 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
     }
 
     public AndroidAccountManagerOAuthProvider(android.content.Context context, ActivityLookup activityLookup) {
-        mAccountManager = AccountManager.get(context.getApplicationContext());
+        android.content.Context appContext = context.getApplicationContext();
+        mAccountManager = AccountManager.get(appContext);
+        mAccountPrefs = appContext.getSharedPreferences("haytube_google_accounts", android.content.Context.MODE_PRIVATE);
         mActivityLookup = activityLookup;
     }
 
@@ -82,6 +86,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
                 Account account = new Account(accountName, accountType);
                 String accountId = accountIdFor(account);
                 mKnownAccounts.put(accountId, account);
+                mAccountPrefs.edit().putString(accountId, account.name).apply();
                 try {
                     requestInteractiveToken(activity, account, accountId, scopes, emitter);
                 } catch (Exception error) {
@@ -141,9 +146,16 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
         return Single.fromCallable(() -> {
             List<ExternalOAuthAccount> result = new ArrayList<>();
             Map<String, Account> accounts = new ConcurrentHashMap<>(mKnownAccounts);
+            for (Map.Entry<String, ?> entry : mAccountPrefs.getAll().entrySet()) {
+                if (entry.getValue() instanceof String) {
+                    accounts.put(entry.getKey(), new Account((String) entry.getValue(), GOOGLE_ACCOUNT_TYPE));
+                }
+            }
             try {
                 for (Account account : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
-                    accounts.put(accountIdFor(account), account);
+                    String id = accountIdFor(account);
+                    accounts.put(id, account);
+                    mAccountPrefs.edit().putString(id, account.name).apply();
                 }
             } catch (SecurityException ignored) {
                 // The system account picker remains available even when account enumeration is restricted.
@@ -165,12 +177,22 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
             }
             Account account = mKnownAccounts.get(accountId);
             if (account == null) {
-                // Resolve the opaque ID against system accounts after process restart.
+                // Restore the non-secret account handle after process restart. OAuth tokens
+                // remain exclusively in the system authenticator's cache.
+                String accountName = mAccountPrefs.getString(accountId, null);
+                if (!TextUtils.isEmpty(accountName)) {
+                    account = new Account(accountName, GOOGLE_ACCOUNT_TYPE);
+                    mKnownAccounts.put(accountId, account);
+                }
+            }
+            if (account == null) {
+                // Last chance: resolve the opaque ID against accounts visible to this app.
                 try {
                     for (Account candidate : mAccountManager.getAccountsByType(GOOGLE_ACCOUNT_TYPE)) {
                         if (accountId.equals(accountIdFor(candidate))) {
                             account = candidate;
                             mKnownAccounts.put(accountId, candidate);
+                            mAccountPrefs.edit().putString(accountId, candidate.name).apply();
                             break;
                         }
                     }
