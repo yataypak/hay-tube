@@ -36,6 +36,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity;
 
 import com.liskovsoft.smartyoutubetv2.common.misc.ExternalOAuthActivityHost;
+import com.liskovsoft.smartyoutubetv2.common.misc.AndroidAccountManagerOAuthProvider;
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 
 import org.conscrypt.Conscrypt;
 
@@ -60,6 +62,12 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     public void onCreate() {
         super.onCreate();
         ExternalOAuthActivityHost.register(this);
+        YouTubeSignInService.instance().setExternalOAuthTokenProvider(
+                new AndroidAccountManagerOAuthProvider(
+                        this,
+                        ExternalOAuthActivityHost::getResumedActivity
+                )
+        );
 
         // ByeByeDPI fix
         // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/
