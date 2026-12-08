@@ -766,7 +766,7 @@
     <string name="update_center_installed_version">Installed version: %1$s</string>
     <string name="update_center_platform">Platform</string>
     <string name="update_center_check_now">Check for updates now</string>
-    <string name="update_center_last_changes">What&apos;s new</string>
+    <string name="update_center_last_changes">Latest changes</string>
     <string name="update_center_releases">Release notes</string>
     <string name="update_center_auto_off">Automatic updates off</string>
     <string name="update_center_auto_on">Automatic updates on</string>
