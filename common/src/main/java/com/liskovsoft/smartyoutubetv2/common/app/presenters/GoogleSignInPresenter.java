@@ -66,7 +66,14 @@ public class GoogleSignInPresenter extends SignInPresenter {
                 .subscribe(
                         code -> {
                             if (getView() != null) {
-                                getView().showCode(code.getSignInCode(), code.getSignInUrl());
+                                String userCode = code != null ? code.getSignInCode() : null;
+                                String signInUrl = code != null ? code.getSignInUrl() : null;
+                                if (userCode == null || userCode.trim().isEmpty() ||
+                                        signInUrl == null || signInUrl.trim().isEmpty()) {
+                                    getView().showCode("Google giriş kodu alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", "");
+                                    return;
+                                }
+                                getView().showCode(userCode, signInUrl);
                             }
                         },
                         error -> {

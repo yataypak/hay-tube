@@ -69,6 +69,10 @@ public class YTSignInPresenter extends SignInPresenter {
                 .subscribe(
                         userCode -> {
                             if (getView() != null) {
+                                if (userCode == null || userCode.trim().isEmpty()) {
+                                    getView().showCode("YouTube giriş kodu alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", "");
+                                    return;
+                                }
                                 getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-"));
                             }
                         },
