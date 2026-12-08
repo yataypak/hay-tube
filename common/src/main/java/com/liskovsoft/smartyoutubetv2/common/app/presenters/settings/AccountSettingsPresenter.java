@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.mediaserviceinterfaces.oauth.ExternalOAuthTokenProvider;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -33,6 +34,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
     @SuppressLint("StaticFieldLeak")
     private static AccountSettingsPresenter sInstance;
     private final MediaServiceManager mMediaServiceManager;
+    private Disposable mExternalSignInAction;
 
     public AccountSettingsPresenter(Context context) {
         super(context);
@@ -150,6 +152,44 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(
                 "YouTube hesabıyla giriş yap (cihaz kodu)", option -> YTSignInPresenter.instance(getContext()).start()));
+    }
+
+
+    /**
+     * Uses the native account picker supplied by the platform module. The picker is started
+     * on the UI thread; the YouTube account/channel import itself runs on an IO scheduler.
+     */
+    private void startExternalGoogleSignIn() {
+        ExternalOAuthTokenProvider provider =
+                YouTubeSignInService.instance().getExternalOAuthTokenProvider();
+        if (provider == null) {
+            MessageHelpers.showMessage(getContext(),
+                    "Google/GmsCore hesap bağlantısı bu uygulama derlemesinde henüz etkin değil.");
+            return;
+        }
+
+        if (mExternalSignInAction != null && !mExternalSignInAction.isDisposed()) {
+            mExternalSignInAction.dispose();
+        }
+
+        mExternalSignInAction = provider.selectAccount()
+                .flatMap(account -> YouTubeSignInService.instance()
+                        .signInWithExternalAccount(account)
+                        .firstOrError()
+                        .subscribeOn(Schedulers.io()))
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        accountLabel -> {
+                            MessageHelpers.showMessage(getContext(),
+                                    "Google hesabı bağlandı: " + accountLabel);
+                            BrowsePresenter.instance(getContext()).refresh(false);
+                        },
+                        error -> {
+                            String message = error.getLocalizedMessage();
+                            MessageHelpers.showMessage(getContext(),
+                                    message != null && !message.trim().isEmpty()
+                                            ? message : "Google hesabı bağlanamadı.");
+                        });
     }
 
     private void appendSelectAccountOnBoot(AppDialogPresenter settingsPresenter) {
