@@ -156,9 +156,13 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(
+                "Google hesabıyla giriş yap (GmsCore)", option -> startExternalGoogleSignIn()));
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(
                 "Google Drive yedekleme hesabını bağla", option -> GoogleSignInPresenter.instance(getContext()).start(
                         () -> BrowsePresenter.instance(getContext()).refresh(false))));
 
+        // Keep the existing YouTube device-code flow available as a fallback.
         settingsPresenter.appendSingleButton(UiOptionItem.from(
                 "YouTube hesabıyla giriş yap (cihaz kodu)", option -> YTSignInPresenter.instance(getContext()).start()));
     }
