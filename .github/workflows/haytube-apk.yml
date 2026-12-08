@@ -1,0 +1,66 @@
+name: HayTube APK Derleme
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - haytube-adaptation
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haytube-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android APK'larını üret
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Kaynak kodunu ve alt modülleri indir
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Google OAuth alt modülünü güncelle
+        run: git submodule update --init --remote MediaServiceCore
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle önbelleğini yapılandır
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Gradle izinlerini ayarla
+        run: chmod +x ./gradlew
+
+      - name: Telefon ve tablet APK'sını derle
+        run: ./gradlew --no-daemon --stacktrace --max-workers=2 :haytube-mobile:assembleStbetaDebug
+
+      - name: Android TV APK'sını derle
+        run: ./gradlew --no-daemon --stacktrace --max-workers=2 :smarttubetv:assembleStstableDebug
+
+      - name: APK dosyalarını ve hata raporlarını yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HayTube-APK-debug
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            haytube-mobile/build/outputs/apk/stbeta/debug/*.apk
+            smarttubetv/build/outputs/apk/ststable/debug/*.apk
+            **/build/reports/
