@@ -34,6 +34,8 @@ public class GoogleSignInPresenter extends SignInPresenter {
 
     public void unhold() {
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
+        mCallback = null;
         sInstance = null;
     }
 
@@ -46,7 +48,9 @@ public class GoogleSignInPresenter extends SignInPresenter {
     @Override
     public void onViewInitialized() {
         super.onViewInitialized();
+        // Dispose only the previous request. Do not dispose the request created below.
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
         updateUserCode();
     }
 
@@ -60,35 +64,48 @@ public class GoogleSignInPresenter extends SignInPresenter {
     private void updateUserCode() {
         mSignInAction = mSignInService.signInObserve()
                 .subscribe(
-                        code -> getView().showCode(code.getSignInCode(), code.getSignInUrl()),
-                        error -> {
-                            Log.e(TAG, "Sign in error: %s", error.getMessage());
+                        code -> {
                             if (getView() != null) {
-                                getView().showCode(error.getMessage(), "");
+                                getView().showCode(code.getSignInCode(), code.getSignInUrl());
+                            }
+                        },
+                        error -> {
+                            Log.e(TAG, "Google sign in error", error);
+                            if (getView() != null) {
+                                String message = error.getLocalizedMessage();
+                                getView().showCode(message != null && !message.trim().isEmpty() ?
+                                        message : "Google ile giriş başlatılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.", "");
                             }
                         },
                         () -> {
-                            // Success
                             if (getView() != null) {
                                 getView().close();
                             }
 
-                            if (mCallback != null) {
-                                mCallback.run();
+                            Runnable callback = mCallback;
+                            mCallback = null;
+                            if (callback != null) {
+                                callback.run();
                             }
                         }
-                 );
+                );
     }
 
     @Override
     public void start() {
-        super.start();
+        // The SignInView may initialize synchronously and create a new request.
+        // Dispose the old request BEFORE opening the view, never after it.
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
+        mCallback = null;
+        super.start();
     }
 
     public void start(Runnable onSuccess) {
-        super.start();
-        mCallback = onSuccess;
+        // Set the callback before opening the view because initialization can be synchronous.
         RxHelper.disposeActions(mSignInAction);
+        mSignInAction = null;
+        mCallback = onSuccess;
+        super.start();
     }
 }
