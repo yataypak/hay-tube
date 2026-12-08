@@ -39,6 +39,15 @@ class YouTubeUploadWorker(
         val externalAccountId = inputData.getString(KEY_EXTERNAL_ACCOUNT_ID)
         var token = runCatching { acquireUploadToken(externalAccountId) }.getOrElse { error ->
             return fail(error.message ?: "YouTube izni yenilenemedi. HayTube'yu açıp yeniden yetkilendirin.")
+        }        if (!externalAccountId.isNullOrBlank()) {
+            val expectedChannelId = inputData.getString(KEY_EXPECTED_CHANNEL_ID)
+                ?: return fail("HayTube'da seçili YouTube kanalı doğrulanamadı. Yükleme durduruldu.")
+            try {
+                // Validate the same fresh token that will be used by videos.insert.
+                YouTubeUploadAuthorization.verifyExternalUploadChannel(token, expectedChannelId)
+            } catch (error: Exception) {
+                return fail(error.message ?: "YouTube kanalı doğrulanamadı. Yükleme durduruldu.")
+            }
         }
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
             ?: return Result.failure()
@@ -201,6 +210,7 @@ class YouTubeUploadWorker(
     companion object {
         const val KEY_JOB_ID = "job_id"
         const val KEY_EXTERNAL_ACCOUNT_ID = "external_account_id"
+        const val KEY_EXPECTED_CHANNEL_ID = "expected_channel_id"
         const val KEY_VIDEO_URI = "video_uri"
         const val KEY_THUMBNAIL_URI = "thumbnail_uri"
         const val KEY_MIME_TYPE = "mime_type"
