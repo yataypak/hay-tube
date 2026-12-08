@@ -37,17 +37,9 @@ class YouTubeUploadWorker(
         // If the system authenticator cannot refresh it, stop and ask the user
         // to reopen HayTube and complete authorization instead of retrying stale credentials.
         val externalAccountId = inputData.getString(KEY_EXTERNAL_ACCOUNT_ID)
-        var token = runCatching { acquireUploadToken(externalAccountId) }.getOrElse { error ->
-            return fail(error.message ?: "YouTube izni yenilenemedi. HayTube'yu açıp yeniden yetkilendirin.")
-        }        if (!externalAccountId.isNullOrBlank()) {
-            val expectedChannelId = inputData.getString(KEY_EXPECTED_CHANNEL_ID)
-                ?: return fail("HayTube'da seçili YouTube kanalı doğrulanamadı. Yükleme durduruldu.")
-            try {
-                // Validate the same fresh token that will be used by videos.insert.
-                YouTubeUploadAuthorization.verifyExternalUploadChannel(token, expectedChannelId)
-            } catch (error: Exception) {
-                return fail(error.message ?: "YouTube kanalı doğrulanamadı. Yükleme durduruldu.")
-            }
+        val expectedChannelId = inputData.getString(KEY_EXPECTED_CHANNEL_ID)
+        var token = runCatching { acquireUploadToken(externalAccountId, expectedChannelId) }.getOrElse { error ->
+            return fail(error.message ?: "YouTube izni veya kanal doğrulaması tamamlanamadı. HayTube'yu açıp yeniden deneyin.")
         }
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
             ?: return Result.failure()
@@ -109,7 +101,7 @@ class YouTubeUploadWorker(
                         // Keep the same resumable session and the original Google account.
                         // The uploader queries YouTube's acknowledged byte range on resume.
                         authRefreshAttempted = true
-                        token = acquireUploadToken(externalAccountId)
+                        token = acquireUploadToken(externalAccountId, expectedChannelId)
                     } finally {
                         activeUploader = null
                     }
@@ -149,8 +141,16 @@ class YouTubeUploadWorker(
         }
     }
 
-    private fun acquireUploadToken(externalAccountId: String?): String =
-        YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext, externalAccountId)
+    private fun acquireUploadToken(externalAccountId: String?, expectedChannelId: String?): String {
+        val token = YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext, externalAccountId)
+        if (!externalAccountId.isNullOrBlank()) {
+            YouTubeUploadAuthorization.verifyExternalUploadChannel(
+                token,
+                expectedChannelId ?: throw IllegalStateException("Seçili YouTube kanalı doğrulanamadı."),
+            )
+        }
+        return token
+    }
 
     private fun isAuthorizationExpired(error: IllegalStateException): Boolean {
         val message = error.message.orEmpty().lowercase()
