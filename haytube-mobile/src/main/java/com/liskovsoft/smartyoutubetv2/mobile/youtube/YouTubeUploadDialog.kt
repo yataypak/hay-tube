@@ -287,7 +287,13 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             // silently switch to a different Google account.
                             val externalAccountId = YouTubeUploadAuthorization.selectedExternalAccountId()
                             if (!externalAccountId.isNullOrBlank()) {
-                                startUpload(externalAccountId)
+                                val channelCount = YouTubeUploadAuthorization.selectedExternalAccountChannelCount()
+                                if (channelCount > 1) {
+                                    uploading = false
+                                    error = "Bu Google hesabına bağlı $channelCount YouTube kanalı var. YouTube'un video yükleme API'si bu oturumda seçili kanal kimliğini kabul etmiyor. Yanlış kanala yükleme yapılmaması için işlem durduruldu."
+                                } else {
+                                    startUpload(externalAccountId)
+                                }
                             } else {
                                 // Preserve the existing authorization path for legacy
                                 // YouTube device-code accounts.
