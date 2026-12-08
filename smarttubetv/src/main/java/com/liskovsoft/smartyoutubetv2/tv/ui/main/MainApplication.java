@@ -35,6 +35,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.ExternalOAuthActivityHost;
+
 import org.conscrypt.Conscrypt;
 
 import java.lang.Thread.UncaughtExceptionHandler;
@@ -57,6 +59,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     @Override
     public void onCreate() {
         super.onCreate();
+        ExternalOAuthActivityHost.register(this);
 
         // ByeByeDPI fix
         // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/
