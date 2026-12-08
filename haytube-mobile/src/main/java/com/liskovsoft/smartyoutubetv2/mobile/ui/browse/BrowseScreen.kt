@@ -411,6 +411,7 @@ private fun SettingsList(items: List<SettingsItem>) {
         } else {
             listOfNotNull(
                 R.string.mobile_haytube,
+                R.string.update_center_title,
                 R.string.mobile_check_updates,
                 R.string.mobile_wifi_only,
                 R.string.mobile_wifi_only_desc,
