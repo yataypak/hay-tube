@@ -82,7 +82,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var completed by remember { mutableStateOf(false) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
 
-    fun startUpload(externalAccountId: String? = null, expectedChannelId: String? = null) {
+    fun startUpload(externalAccountId: String? = null) {
         val pending = pendingUpload.get() ?: return
         val selectedVideo = videoUri ?: return
         val jobId = UUID.randomUUID().toString()
@@ -92,7 +92,6 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
             val input = androidx.work.Data.Builder()
                 .putString(YouTubeUploadWorker.KEY_JOB_ID, jobId)
                 .putString(YouTubeUploadWorker.KEY_EXTERNAL_ACCOUNT_ID, externalAccountId)
-                .putString(YouTubeUploadWorker.KEY_EXPECTED_CHANNEL_ID, expectedChannelId)
                 .putString(YouTubeUploadWorker.KEY_VIDEO_URI, selectedVideo.toString())
                 .putString(YouTubeUploadWorker.KEY_THUMBNAIL_URI, thumbnailUri?.toString())
                 .putString(YouTubeUploadWorker.KEY_MIME_TYPE, pending.second)
@@ -288,14 +287,8 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             // silently switch to a different Google account.
                             val externalAccountId = YouTubeUploadAuthorization.selectedExternalAccountId()
                             if (!externalAccountId.isNullOrBlank()) {
-                                val expectedChannelId = YouTubeUploadAuthorization.selectedExternalAccountChannelId()
-                                if (expectedChannelId.isNullOrBlank()) {
-                                    uploading = false
-                                    error = "Google hesabı girişin hazır; ancak YouTube'un yükleme API'si için gerçek kanal kimliği henüz güvenilir biçimde eşleştirilemiyor. Yanlış kanala video göndermemek için bu hesapla yükleme şimdilik kapalı. Mevcut cihaz koduyla giriş yapan hesaplarda yükleme kullanılabilir."
-                                } else {
-                                    // Worker verifies its actual upload token against this exact channel.
-                                    startUpload(externalAccountId, expectedChannelId)
-                                }
+                                uploading = false
+                                error = "Google hesabı girişin hazır; ancak YouTube yükleme API'si için seçili kanal güvenilir biçimde eşleştirilemiyor. Yanlış kanala video göndermemek için bu hesapla yükleme şimdilik kapalı. Mevcut cihaz koduyla giriş yapan hesaplarda yükleme kullanılabilir."
                             } else {
                                 // Preserve the existing authorization path for legacy
                                 // YouTube device-code accounts.
