@@ -37,9 +37,13 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 
 - Telefon/tablet uygulamasında `MobileApplication.onCreate()` ortak servis sağlayıcısını kaydetmek için uygun başlangıç noktasıdır.
 - TV uygulamasında karşılığı `MainApplication.onCreate()` metodudur.
-- Telefon/tablet giriş ekranı `CodeActivity` tabanlıdır. Mevcut yükleme yetkilendirmesi `ActivityResultLauncher` kullanıyor; yeni hesap seçimi akışı bu ekrandan ayrı tutulmalıdır.
-- TV giriş ekranı `LeanbackActivity` tabanlıdır. TV akışı D-pad uyumlu ayrı bir başlatma/sonuç işleyicisi gerektirir.
-- Telefon uygulamasındaki `play-services-auth:22.0.0` bağımlılığı yalnızca YouTube yükleme yetkilendirmesinde kullanılıyor. TV modülünde bu bağımlılık yok. Yalnızca bağımlılık eklemek Google hesabı girişini etkinleştirmez.
+- Her iki uygulamanın Activity tabanı `common/.../MotherActivity.java` sınıfından gelir; bu sınıf `FragmentActivity` türevidir.
+- `MotherActivity`, eski `onActivityResult` akışı için `addOnResult()` geri çağırım köprüsü sunar. Depoda `registerForActivityResult` kullanımı yaygın değildir; mobil dosya seçimi akışında da açıkça eski request-code yaklaşımının tercih edildiği belirtilmiştir.
+- Telefon/tablet giriş ekranı `CodeActivity` tabanlıdır ve yalnızca mevcut YouTube cihaz kodu akışını gösterir. Google hesabı seçimi bu ekrana eklenmiş değildir.
+- Telefon uygulamasındaki `YouTubeUploadAuthorization`, yalnızca kullanıcı video yüklemeyi başlattığında `AuthorizationClient` ile `youtube.upload` izni ister. Bu, Google hesabı ile HayTube oturumu açma özelliği değildir. İzin çözümlemesi için çağıran ekrandan `ActivityResultLauncher` verilir.
+- TV giriş ekranı `LeanbackActivity` tabanlıdır. TV akışı D-pad ile kullanılabilen ayrı bir hesap seçimi ve yetkilendirme ekranı gerektirir.
+- Telefon uygulamasında `play-services-auth:22.0.0` bağımlılığı vardır. TV modülünde bu bağımlılık yoktur. Yalnızca bağımlılık eklemek Google hesabı girişini etkinleştirmez.
+- MediaServiceCore içindeki `ExternalOAuthTokenProvider.selectAccount()` ve `requestToken()` metotları doğrudan Activity parametresi almaz. Credential Manager ve AuthorizationClient gibi kullanıcı arayüzü açabilen API'leri bu arayüze bağlamak için uygulama katmanında yaşam döngüsü güvenli bir UI köprüsü gerekir. Activity güçlü referansla kalıcı tutulmamalı; yalnızca önde olan Activity kullanılmalı ve ekran kapanırken referans temizlenmelidir.
 - Depoda `google-services.json`, OAuth istemci kimliği, `default_web_client_id` veya `client_id` yapılandırması bulunamadı. Gerçek Google kimlik doğrulaması için Google Cloud projesinde uygulama paketleri ve imza sertifikalarıyla eşleşen OAuth istemcileri gerekir.
 - Uygulama kimlikleri: telefon/tablet `com.haytube.app`; TV `com.haytube.tv` (ayrıca beta/F-Droid varyantları vardır). Debug ve dağıtım imzalarının SHA-1 parmak izleri ayrıca tanımlanmalıdır. Gizli anahtarlar kaynak koduna yazılmamalı; gerekiyorsa CI değişkenleri kullanılmalıdır.
 - Google Cloud projesi veya OAuth istemci kimliği uydurulmamalıdır. Bu yapılandırma mevcut değilse gerçek hesap sağlayıcısı güvenli biçimde tamamlanamaz.
@@ -48,12 +52,13 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 
 1. Google Cloud / Google Auth Platform projesini ve uygulama OAuth istemcilerini yapılandır.
 2. Google Play services ve microG/GmsCore sürümlerinde Credential Manager Google ID Token uyumluluğunu gerçek cihazda doğrula.
-3. Ortak arayüzün gerçek hesap seçimi, iptal ve hata durumlarını karşılayan sağlayıcısını oluştur.
-4. Sağlayıcıyı telefon/tablet uygulamasına kaydet ve test et.
-5. Aynı arayüzü TV uygulamasına kaydet; hesap seçimini D-pad ile test et.
-6. Token süresi dolduğunda yeniden yetkilendirme, hesap değiştirme ve kaldırma senaryolarını test et.
-7. YouTube kanal listesini, abonelikleri ve kullanıcı verilerini gerçek hesapla doğrula.
-8. Google sağlayıcısı bulunmadığında cihaz kodu akışını yedek olarak tut.
+3. Activity yaşam döngüsünü izleyen, Activity referansını yalnızca gerektiğinde tutan ortak UI köprüsünü tasarla.
+4. Ortak arayüzün gerçek hesap seçimi, iptal ve hata durumlarını karşılayan sağlayıcısını oluştur.
+5. Sağlayıcıyı telefon/tablet uygulamasına kaydet ve test et.
+6. Aynı arayüzü TV uygulamasına kaydet; hesap seçimini D-pad ile test et.
+7. Token süresi dolduğunda yeniden yetkilendirme, hesap değiştirme ve kaldırma senaryolarını test et.
+8. YouTube kanal listesini, abonelikleri ve kullanıcı verilerini gerçek hesapla doğrula.
+9. Google sağlayıcısı bulunmadığında cihaz kodu akışını yedek olarak tut.
 
 ## Kabul ölçütleri
 
