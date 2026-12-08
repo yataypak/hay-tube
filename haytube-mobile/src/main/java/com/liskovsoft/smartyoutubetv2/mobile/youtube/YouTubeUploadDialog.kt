@@ -291,7 +291,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                                 val expectedChannelId = YouTubeUploadAuthorization.selectedExternalAccountChannelId()
                                 if (expectedChannelId.isNullOrBlank()) {
                                     uploading = false
-                                    error = "HayTube'da seçili YouTube kanalının kimliği alınamadı. Yanlış kanala yükleme yapılmaması için işlem durduruldu."
+                                    error = "Google hesabı girişin hazır; ancak YouTube'un yükleme API'si için gerçek kanal kimliği henüz güvenilir biçimde eşleştirilemiyor. Yanlış kanala video göndermemek için bu hesapla yükleme şimdilik kapalı. Mevcut cihaz koduyla giriş yapan hesaplarda yükleme kullanılabilir."
                                 } else {
                                     // Worker verifies its actual upload token against this exact channel.
                                     startUpload(externalAccountId, expectedChannelId)
