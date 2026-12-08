@@ -24,6 +24,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.misc.ExternalOAuthActivityHost
+import com.liskovsoft.smartyoutubetv2.common.misc.AndroidAccountManagerOAuthProvider
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
@@ -57,6 +59,14 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         ExternalOAuthActivityHost.register(this)
+        YouTubeSignInService.instance().setExternalOAuthTokenProvider(
+            AndroidAccountManagerOAuthProvider(
+                this,
+                AndroidAccountManagerOAuthProvider.ActivityLookup {
+                    ExternalOAuthActivityHost.getResumedActivity()
+                }
+            )
+        )
 
         // Initialize the native Conscrypt provider BEFORE reading any configs (see TV MainApplication)
         val conscryptProvider = try { Conscrypt.newProvider() } catch (e: Throwable) { null }
