@@ -69,7 +69,7 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
             }
 
             Intent picker = AccountManager.newChooseAccountIntent(
-                    null, new String[]{GOOGLE_ACCOUNT_TYPE}, null, true,
+                    null, null, new String[]{GOOGLE_ACCOUNT_TYPE}, true,
                     "HayTube için Google hesabını seçin", null, null, null);
 
             MotherActivity hostActivity = (MotherActivity) activity;
