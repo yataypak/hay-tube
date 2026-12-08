@@ -89,3 +89,5 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 
 - MediaServiceCore `YouTubeSignInService.invalidateCache()` artık önbellek temizlenirken Retrofit ortak başlıklarından önceki hesaba ait `Authorization` ve `X-Goog-Pageid` değerlerini de kaldırır. Böylece hesap değişimi sonrasında yeni token alınana kadar eski hesaba ait başlıkların isteklerde kalması engellenir.
 - Bu düzeltme MediaServiceCore `haytube-google-auth` dalına `39399de0f90f23c283ff3ce40ecb38ec66236d0e` commit'iyle işlendi. HayTube CI alt modülü bu dalın güncel ucundan çekiyor; yine de derleme ve cihaz testi yapılmadan doğrulanmış kabul edilmemelidir.
+
+- Uygulama başlangıcında seçili hesap harici OAuth hesabıysa ilk token yenileme artık `Schedulers.io()` üzerinde başlatılır; GmsCore/AccountManager beklemesi ana iş parçacığında yapılmaz. Diğer çalışma zamanı `checkAuth()` çağrılarının tüm UI yolları ayrıca denetlenmelidir.
