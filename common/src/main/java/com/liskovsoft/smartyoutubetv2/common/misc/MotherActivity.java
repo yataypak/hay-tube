@@ -369,6 +369,17 @@ public class MotherActivity extends FragmentActivity {
         mOnResults.add(onResult);
     }
 
+    public void removeOnResult(OnResult onResult) {
+        if (mOnResults == null || onResult == null) {
+            return;
+        }
+
+        mOnResults.remove(onResult);
+        if (mOnResults.isEmpty()) {
+            mOnResults = null;
+        }
+    }
+
     /**
      * Use this method only upon exiting from the app.<br/>
      * Big troubles with AFR resolution switch!
