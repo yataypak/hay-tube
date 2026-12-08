@@ -471,7 +471,7 @@
     <string name="action_playlist_remove">Oynatma listesinden kaldır</string>
     <string name="signin_view_title">Kullanıcı Kodu yükleniyor…</string>
     <string name="signin_view_description">Oturum açmak için bu kodu sayfaya girin %s\nNOT: Yalnızca Firefox ya da Chrome tarayıcılarla çalışır.</string>
-    <string name="signin_view_action_text">Tamam</string>
+    <string name="signin_view_action_text">Google hesabıyla YouTube\u0027a giriş yap</string>
     <string name="require_checked">\"%s\" gerektirir</string>
     <string name="msg_press_again_to_exit">Çıkmak için tekrar basın</string>
     <string name="player_remaining_time">Kalan: %s</string>

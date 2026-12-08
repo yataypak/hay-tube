@@ -145,11 +145,11 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(
-                "Google ile giriş yap", option -> GoogleSignInPresenter.instance(getContext()).start(
+                "Google Drive yedekleme hesabını bağla", option -> GoogleSignInPresenter.instance(getContext()).start(
                         () -> BrowsePresenter.instance(getContext()).refresh(false))));
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(
-                "YouTube cihaz koduyla giriş", option -> YTSignInPresenter.instance(getContext()).start()));
+                "YouTube hesabıyla giriş yap (cihaz kodu)", option -> YTSignInPresenter.instance(getContext()).start()));
     }
 
     private void appendSelectAccountOnBoot(AppDialogPresenter settingsPresenter) {
