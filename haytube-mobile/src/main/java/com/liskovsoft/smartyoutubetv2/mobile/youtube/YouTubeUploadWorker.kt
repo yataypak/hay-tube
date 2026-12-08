@@ -31,8 +31,13 @@ class YouTubeUploadWorker(
 
     override fun doWork(): Result {
         val jobId = inputData.getString(KEY_JOB_ID) ?: return Result.failure()
-        val token = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.tokenKey(jobId))
+        val storedToken = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.tokenKey(jobId))
             ?: return fail("YouTube yetkilendirmesi bulunamadı. Yeniden izin verin.")
+        val token = runCatching {
+            YouTubeUploadAuthorization.acquireTokenForWorker(applicationContext)
+        }.getOrElse { storedToken }.also {
+            YouTubeUploadVault.put(applicationContext, YouTubeUploadVault.tokenKey(jobId), it)
+        }
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
             ?: return Result.failure()
         val mimeType = inputData.getString(KEY_MIME_TYPE) ?: "video/mp4"
