@@ -71,3 +71,14 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 - Kullanıcı iptal ederse mevcut cihaz kodu oturumu bozulmamalı.
 - Hesap değiştirildiğinde önceki hesaba ait veriler yeni hesaba karışmamalı.
 - Xiaomi Mi Box ve en az bir telefon üzerinde gerçek test yapılmadan özellik tamamlandı sayılmamalı.
+
+
+## Sağlayıcı uygulama durumu (2026-12-08)
+
+- `AndroidAccountManagerOAuthProvider` ortak modüle eklendi ve hem mobil hem TV `Application.onCreate()` içinde kaydediliyor.
+- Hesap seçimi Android `AccountManager` sistem seçicisiyle yapılıyor; YouTube kapsamı için izin isteği hesap seçiminin parçası.
+- Erişim anahtarı uygulama tercihine yazılmıyor. Token, GmsCore/microG AccountManager önbelleğinden sessiz şekilde isteniyor.
+- Süreç yeniden başlatıldığında hesabı bulabilmek için yalnızca hesap adı ile SHA-256 kimlik eşlemesi uygulamanın özel tercihlerinde tutuluyor; bu bir OAuth token veya parola değil.
+- Seçim penceresi iptal edilirse Activity geri çağrısı ve bekleyen token isteği temizleniyor. Activity sonuç dağıtımı callback listesinin değişmesinden etkilenmeyecek şekilde düzenlendi.
+- Android TV'de sistem hesap seçici Activity'si yoksa kullanıcıya açık hata veriliyor; TV cihazlarında gerçek GmsCore/microG testi henüz yapılmadı.
+- Derleme doğrulaması GitLab CI kota engeli nedeniyle yapılamadı. Bu entegrasyon henüz üretime hazır/cihazda doğrulanmış kabul edilmemelidir.
