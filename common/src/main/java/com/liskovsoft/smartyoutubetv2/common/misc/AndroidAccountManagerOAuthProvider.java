@@ -207,9 +207,21 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
             if (TextUtils.isEmpty(token)) {
                 throw new IllegalStateException("Google erişim izni sona erdi. Hesabı yeniden bağlayın.");
             }
-            // Expiry is owned by the system authenticator. Do not invent an expiry timestamp.
-            return new ExternalOAuthToken(token, "Bearer", 0);
+            // Prefer the authenticator-provided expiry. Some authenticators omit it;
+            // in that case refresh conservatively before the usual one-hour OAuth lifetime.
+            return new ExternalOAuthToken(token, "Bearer", tokenExpiry(result));
         }).subscribeOn(Schedulers.io());
+    }
+
+
+    private static long tokenExpiry(Bundle result) {
+        long now = System.currentTimeMillis();
+        long expiry = result.getLong("android.accounts.expiry", 0L);
+        if (expiry > now + 60_000L) {
+            return expiry;
+        }
+        // A missing expiry must not be treated as an immortal access token.
+        return now + 50L * 60L * 1_000L;
     }
 
     @Override
