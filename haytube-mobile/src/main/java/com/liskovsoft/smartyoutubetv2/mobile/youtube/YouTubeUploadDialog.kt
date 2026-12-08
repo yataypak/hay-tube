@@ -107,8 +107,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                 }
                 mainHandler.post {
                     uploading = false
-                    cancelling = false
-                    completed = true
+                            completed = true
                     progress = 1f
                     progressLabel = if (selectedThumbnail != null) {
                         "Video ve küçük resim yüklendi. Video kimliği: ${result.videoId}"
