@@ -119,7 +119,7 @@ class YouTubeUploadWorker(
                     if (!isAuthorizationExpired(error)) throw error
                     // The video is already created; refresh the same account's token
                     // and retry only the thumbnail operation once.
-                    token = acquireUploadToken(externalAccountId)
+                    token = acquireUploadToken(externalAccountId, expectedChannelId)
                     YouTubeThumbnailUploader(applicationContext.contentResolver, token)
                         .upload(videoId!!, thumbnailUri)
                 }
