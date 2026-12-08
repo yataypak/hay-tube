@@ -57,6 +57,8 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     var videoUri by remember { mutableStateOf<Uri?>(null) }
+    var thumbnailUri by remember { mutableStateOf<Uri?>(null) }
+    var thumbnailName by remember { mutableStateOf("") }
     var fileName by remember { mutableStateOf("") }
     var mimeType by remember { mutableStateOf("video/mp4") }
     var title by remember { mutableStateOf("") }
@@ -72,6 +74,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
     var cancelling by remember { mutableStateOf(false) }
     var completed by remember { mutableStateOf(false) }
     val uploaderRef = remember { AtomicReference<YouTubeResumableUploader?>(null) }
+    val thumbnailRef = remember { AtomicReference<Uri?>(null) }
     val pendingUpload = remember { AtomicReference<Triple<Uri, String, YouTubeResumableUploader.Metadata>?>(null) }
 
     fun startUpload(token: String) {
@@ -90,6 +93,11 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
         Thread({
             try {
                 val result = uploader.upload(pending.first, pending.second, pending.third)
+                val selectedThumbnail = thumbnailRef.get()
+                if (selectedThumbnail != null) {
+                    mainHandler.post { progressLabel = "Video yüklendi, küçük resim gönderiliyor…" }
+                    YouTubeThumbnailUploader(context.contentResolver, token).upload(result.videoId, selectedThumbnail)
+                }
                 mainHandler.post {
                     uploading = false
                     cancelling = false
@@ -149,6 +157,25 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
         }
     }
 
+    val thumbnailPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            thumbnailUri = uri
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            } catch (_: SecurityException) {
+                // Temporary read grants remain usable for this upload.
+            }
+            thumbnailName = uri.lastPathSegment?.substringAfterLast('/') ?: "Küçük resim seçildi"
+            thumbnailRef.set(uri)
+            error = null
+        }
+    }
+
     AlertDialog(
         onDismissRequest = { if (!uploading) onDismiss() },
         title = { Text("YouTube'a video yükle") },
@@ -164,6 +191,13 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(if (fileName.isBlank()) "Galeriden video seç" else fileName)
+                }
+                OutlinedButton(
+                    onClick = { if (!uploading) thumbnailPicker.launch(arrayOf("image/jpeg", "image/png")) },
+                    enabled = !uploading,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (thumbnailName.isBlank()) "İsteğe bağlı küçük resim seç (JPG/PNG)" else "Küçük resim: $thumbnailName")
                 }
                 OutlinedTextField(
                     value = title,
@@ -238,6 +272,7 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             madeForKids = madeForKids,
                         )
                         pendingUpload.set(Triple(uri, mimeType, metadata))
+                        thumbnailRef.set(thumbnailUri)
                         uploading = true
                         error = null
                         val host = activity
