@@ -282,9 +282,8 @@ fun YouTubeUploadDialog(onDismiss: () -> Unit) {
                             uploading = false
                             error = "Bu ekranda Google yetkilendirmesi başlatılamadı."
                         } else {
-                            // External Google/GmsCore sessions carry a stable account handle.
-                            // Pass that handle to WorkManager so the background upload cannot
-                            // silently switch to a different Google account.
+                            // External Google/GmsCore accounts are blocked here until a real
+                            // YouTube Data API channel ID can be matched safely.
                             val externalAccountId = YouTubeUploadAuthorization.selectedExternalAccountId()
                             if (!externalAccountId.isNullOrBlank()) {
                                 uploading = false
