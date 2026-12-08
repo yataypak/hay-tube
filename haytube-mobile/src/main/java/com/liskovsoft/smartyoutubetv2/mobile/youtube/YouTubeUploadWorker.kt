@@ -32,7 +32,7 @@ class YouTubeUploadWorker(
     override fun doWork(): Result {
         val jobId = inputData.getString(KEY_JOB_ID) ?: return Result.failure()
         val token = YouTubeUploadVault.get(applicationContext, YouTubeUploadVault.tokenKey(jobId))
-            ?: return Result.failure(workDataOf(KEY_ERROR to "YouTube yetkilendirmesi bulunamadı. Yeniden izin verin."))
+            ?: return fail("YouTube yetkilendirmesi bulunamadı. Yeniden izin verin.")
         val videoUri = inputData.getString(KEY_VIDEO_URI)?.let(Uri::parse)
             ?: return Result.failure()
         val mimeType = inputData.getString(KEY_MIME_TYPE) ?: "video/mp4"
@@ -94,18 +94,42 @@ class YouTubeUploadWorker(
             }
 
             YouTubeUploadVault.clearJob(applicationContext, jobId)
+            postResultNotification("Video yüklendi", "YouTube video kimliği: $videoId")
             Result.success(workDataOf(KEY_VIDEO_ID to videoId))
         } catch (error: SecurityException) {
-            Result.failure(workDataOf(KEY_ERROR to (error.message ?: "Video dosyasına erişim izni kayboldu.")))
+            fail(error.message ?: "Video dosyasına erişim izni kayboldu.")
         } catch (error: IllegalStateException) {
             // Auth/session failures need user action. Preserve the resumable session.
-            Result.failure(workDataOf(KEY_ERROR to (error.message ?: "Yükleme tamamlanamadı.")))
+            fail(error.message ?: "Yükleme tamamlanamadı.")
         } catch (error: IOException) {
             if (runAttemptCount < MAX_RETRIES) Result.retry()
-            else Result.failure(workDataOf(KEY_ERROR to (error.message ?: "Ağ bağlantısı kurulamadı.")))
+            else fail(error.message ?: "Ağ bağlantısı kurulamadı.")
         } catch (error: Exception) {
-            Result.failure(workDataOf(KEY_ERROR to (error.message ?: "Video yüklenemedi.")))
+            fail(error.message ?: "Video yüklenemedi.")
         }
+    }
+
+    private fun fail(message: String): Result {
+        postResultNotification("YouTube yüklemesi durdu", message)
+        return Result.failure(workDataOf(KEY_ERROR to message))
+    }
+
+    private fun postResultNotification(title: String, message: String) {
+        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "HayTube video yüklemeleri", NotificationManager.IMPORTANCE_DEFAULT),
+            )
+        }
+        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_upload_done)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .build()
+        manager.notify(NOTIFICATION_ID + 1, notification)
     }
 
     private fun createForegroundInfo(progress: Int, message: String): ForegroundInfo {
