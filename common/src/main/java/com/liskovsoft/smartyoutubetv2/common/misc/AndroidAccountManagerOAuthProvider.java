@@ -192,6 +192,15 @@ public final class AndroidAccountManagerOAuthProvider implements ExternalOAuthTo
         }).subscribeOn(Schedulers.io());
     }
 
+    @Override
+    public void forgetAccount(String accountId) {
+        if (accountId == null) {
+            return;
+        }
+        mKnownAccounts.remove(accountId);
+        mAccountPrefs.edit().remove(accountId).apply();
+    }
+
     private static String accountIdFor(Account account) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")
