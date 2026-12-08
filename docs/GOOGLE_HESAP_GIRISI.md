@@ -97,3 +97,11 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 
 - Beğeni/beğeniyi kaldırma, beğenmeme, abonelikten çıkma/abone olma ve izleme/arama geçmişi işlemlerinin tamamı `ActionsService` içinde de işlem öncesi `checkAuth()` çağırır. Yetkilendirme başlığı kurulamamışsa istek gönderilmez; böylece hesap değişiminden sonra eski/boş Authorization başlığıyla sessizce işlem yapılması önlenir.
 - Bu işlemler Retrofit'in senkron `execute()` çağrısını kullandığından uygulamadaki gözlemlenebilir işlem yolları üzerinden arka plan iş parçacığında çalıştırılmalıdır. Kaynakta beğeni ve abonelik gözlemleri `RxHelper.fromRunnable(...)` ile sarılmış; gerçek cihazda thread ve sunucu yanıtı doğrulaması hâlâ bekliyor.
+
+
+## Video yüklemede hesap eşleştirme (2026-12-08)
+
+- Harici Google/GmsCore oturumuyla giriş yapılmışsa yükleme işi, seçili YouTube kanalının harici Google hesap kimliğini (token veya parola olmayan sabit hesap tanıtıcısı) WorkManager verisine ekler.
+- Arka plan işçisi erişim token'ını Android AccountManager/GmsCore üzerinden tam bu hesap için yeniden alır. Böylece yükleme sırasında cihazdaki varsayılan veya başka bir Google hesabına sessizce geçilmez.
+- Eski YouTube cihaz kodu oturumları için mevcut AuthorizationClient yükleme yolu korunmuştur.
+- Bu değişiklik kaynak kodunda doğrulandı; GitLab CI kotası dolu olduğu için derleme işi başlatılamadı. Gerçek cihazda Google hesabı/kanal eşleşmesi ve yükleme testi henüz yapılmadı.

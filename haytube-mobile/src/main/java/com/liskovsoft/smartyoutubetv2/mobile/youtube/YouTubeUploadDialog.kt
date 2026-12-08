@@ -55,7 +55,8 @@ private val privacyOptions = listOf(
 
 /**
  * Native video upload UI. WorkManager keeps uploads alive outside this screen;
- * OAuth tokens and resumable session URLs are stored only in encrypted app storage.
+ * OAuth access tokens are reacquired from the selected account; resumable session URLs and
+ * upload state are stored in encrypted app storage.
  */
 @Composable
 fun YouTubeUploadDialog(onDismiss: () -> Unit) {

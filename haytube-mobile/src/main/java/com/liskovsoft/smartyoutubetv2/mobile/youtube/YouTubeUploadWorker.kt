@@ -16,7 +16,8 @@ import java.io.IOException
 
 /**
  * Process-death-safe upload worker. WorkManager owns scheduling and retries;
- * the OAuth token and resumable session URL stay in the encrypted vault.
+ * OAuth access tokens are reacquired from the bound account; resumable session URLs and
+ * upload state stay in the encrypted vault.
  */
 class YouTubeUploadWorker(
     appContext: Context,
