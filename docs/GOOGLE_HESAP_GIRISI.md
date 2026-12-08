@@ -79,6 +79,7 @@ Bu nedenle Credential Manager çağrısı tek başına başarı kabul edilmeyece
 - Hesap seçimi Android `AccountManager` sistem seçicisiyle yapılıyor; YouTube kapsamı için izin isteği hesap seçiminin parçası.
 - Erişim anahtarı uygulama tercihine yazılmıyor. Token, GmsCore/microG AccountManager önbelleğinden sessiz şekilde isteniyor.
 - Süreç yeniden başlatıldığında hesabı bulabilmek için yalnızca hesap adı ile SHA-256 kimlik eşlemesi uygulamanın özel tercihlerinde tutuluyor; bu bir OAuth token veya parola değil.
+- Kullanıcı bir Google hesabına bağlı son YouTube kanalını kaldırdığında yerel hesap adı eşlemesi de siliniyor; başka kanallar aynı Google hesabını kullanıyorsa eşleme korunuyor.
 - Seçim penceresi iptal edilirse Activity geri çağrısı ve bekleyen token isteği temizleniyor. Activity sonuç dağıtımı callback listesinin değişmesinden etkilenmeyecek şekilde düzenlendi.
 - Android TV'de sistem hesap seçici Activity'si yoksa kullanıcıya açık hata veriliyor; TV cihazlarında gerçek GmsCore/microG testi henüz yapılmadı.
 - Derleme doğrulaması GitLab CI kota engeli nedeniyle yapılamadı. Bu entegrasyon henüz üretime hazır/cihazda doğrulanmış kabul edilmemelidir.
