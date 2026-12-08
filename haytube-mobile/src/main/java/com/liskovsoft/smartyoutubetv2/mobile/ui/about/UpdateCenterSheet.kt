@@ -39,6 +39,8 @@ fun UpdateCenterSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var status by remember { mutableStateOf(context.getString(R.string.mobile_update_center_ready)) }
     var checking by remember { mutableStateOf(false) }
+    var releaseNotes by remember { mutableStateOf("") }
+    var installAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -66,13 +68,30 @@ fun UpdateCenterSheet(onDismiss: () -> Unit) {
                 val activity = context as? Activity ?: return@Button
                 checking = true
                 status = context.getString(R.string.mobile_update_checking)
-                UpdateChecker.check(activity, manual = true) { result ->
+                installAction = null
+                releaseNotes = ""
+                UpdateChecker.check(activity, manual = true) { result, notes, install ->
                     status = result
+                    releaseNotes = notes
+                    installAction = install
                     checking = false
                 }
             }, enabled = !checking, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Outlined.SystemUpdate, null)
                 Text(stringResource(R.string.update_center_check_now), Modifier.padding(start = 8.dp))
+            }
+            if (releaseNotes.isNotBlank()) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.update_center_last_changes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(releaseNotes, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            installAction?.let { install ->
+                Button(onClick = { install() }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.mobile_update_install))
+                }
             }
             OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.mobile_close)) }
         }

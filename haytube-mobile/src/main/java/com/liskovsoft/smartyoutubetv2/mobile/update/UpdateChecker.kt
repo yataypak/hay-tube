@@ -90,7 +90,7 @@ object UpdateChecker {
         deliverPendingIfAllowed(activity)
     }
 
-    fun check(activity: Activity, manual: Boolean, onResult: ((String) -> Unit)? = null) {
+    fun check(activity: Activity, manual: Boolean, onResult: ((String, String, (() -> Unit)?) -> Unit)? = null) {
         if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_checking))
         Thread {
             val result: Any? = try { fetchLatest() } catch (e: Exception) { e }
@@ -102,10 +102,11 @@ object UpdateChecker {
                 }
                 val release = result as? Release
                 when {
-                    result is Exception -> { onResult?.invoke(activity.getString(R.string.mobile_update_error)); if (manual) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_error)) }
+                    result is Exception -> { onResult?.invoke(activity.getString(R.string.mobile_update_error), "", null); if (manual && onResult == null) MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_error)) }
                     release != null && isNewer(release.version, BuildConfig.VERSION_NAME) -> {
-                        onResult?.invoke(activity.getString(R.string.mobile_update_available, release.version))
-                        if (manual) {
+                        if (onResult != null) {
+                            onResult.invoke(activity.getString(R.string.mobile_update_available, release.version), release.notes) { download(activity, release) }
+                        } else if (manual) {
                             showDialog(activity, release)
                         } else {
                             val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -114,7 +115,7 @@ object UpdateChecker {
                             }
                         }
                     }
-                    manual -> { onResult?.invoke(activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME)); MessageHelpers.showMessage(activity, activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME)) }
+                    manual -> { val message = activity.getString(R.string.mobile_update_latest, BuildConfig.VERSION_NAME); onResult?.invoke(message, "", null); if (onResult == null) MessageHelpers.showMessage(activity, message) }
                 }
             }
         }.start()
