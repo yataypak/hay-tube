@@ -103,6 +103,11 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        // Input can arrive while the activity is restoring its fragment after PiP.
+        if (mPlaybackFragment == null) {
+            return super.onKeyDown(keyCode, event);
+        }
+
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R1) {
             mPlaybackFragment.skipToNext();
             return true;
@@ -122,6 +127,11 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {
+        // Gamepad input may arrive before PlaybackFragment is attached.
+        if (mPlaybackFragment == null) {
+            return super.onGenericMotionEvent(event);
+        }
+
         // This method will handle gamepad events.
         if (event.getAxisValue(MotionEvent.AXIS_LTRIGGER) > GAMEPAD_TRIGGER_INTENSITY_ON
                 && !gamepadTriggerPressed) {
@@ -234,7 +244,9 @@ public class PlaybackActivity extends LeanbackActivity {
     public void finishReally() {
         super.finishReally();
 
-        mPlaybackFragment.onFinish();
+        if (mPlaybackFragment != null) {
+            mPlaybackFragment.onFinish();
+        }
     }
 
     @Override
@@ -242,7 +254,7 @@ public class PlaybackActivity extends LeanbackActivity {
         boolean hasDialogBug = AppDialogPresenter.instance(this).isDialogShown() && Build.VERSION.SDK_INT <= 23;
         boolean isScreenOff = getPlayerData().getBackgroundMode() != PlayerData.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this);
 
-        if (hasDialogBug || isScreenOff) {
+        if (mPlaybackFragment != null && (hasDialogBug || isScreenOff)) {
             mPlaybackFragment.blockEngine(true);
         }
 
@@ -252,6 +264,10 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @SuppressWarnings("deprecation")
     private void enterBackgroundPlayMode() {
+        if (mPlaybackFragment == null) {
+            return;
+        }
+
         if (Build.VERSION.SDK_INT >= 21 && Build.VERSION.SDK_INT < 26) {
             if (Build.VERSION.SDK_INT == 21) {
                 // Playback pause fix?
@@ -277,7 +293,9 @@ public class PlaybackActivity extends LeanbackActivity {
     @Override
     public void onVisibleBehindCanceled() {
         // App-specific method to stop playback and release resources
-        mPlaybackFragment.onDestroy();
+        if (mPlaybackFragment != null) {
+            mPlaybackFragment.onDestroy();
+        }
         super.onVisibleBehindCanceled();
     }
 
@@ -295,7 +313,7 @@ public class PlaybackActivity extends LeanbackActivity {
     public void onUserLeaveHint() {
         // Check that user not open dialog/search activity instead of really leaving the activity
         // Activity may be overlapped by the dialog, back is pressed or new view started
-        if (isBackPressed() || isFinishing() || getViewManager().isNewViewPending() || getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK) {
+        if (mPlaybackFragment == null || isBackPressed() || isFinishing() || getViewManager().isNewViewPending() || getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK) {
             return;
         }
 
