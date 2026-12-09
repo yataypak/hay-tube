@@ -44,6 +44,7 @@ public class VideoLoaderController extends BasePlayerController {
     // Format bilgisi, oynatıcı motoru hazırlanırken arka planda alınır.
     private String mFormatInfoVideoId;
     private MediaItemFormatInfo mPendingFormatInfo;
+    private long mFormatInfoRequestStartedAt;
     private final Runnable mReloadVideo = () -> {
         getMainController().onNewVideo(getVideo());
     };
@@ -298,6 +299,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         disposeActions();
         mFormatInfoVideoId = video.videoId;
+        mFormatInfoRequestStartedAt = System.currentTimeMillis();
         if (getPlayer() != null) {
             Utils.post(mShowProgressBar);
         }
@@ -310,6 +312,7 @@ public class VideoLoaderController extends BasePlayerController {
                         return; // Eski videonun geç gelen yanıtını yok say.
                     }
                     mFormatInfoAction = null;
+                    Log.d(TAG, "Format info ready in %d ms; engine ready: %s", System.currentTimeMillis() - mFormatInfoRequestStartedAt, getPlayer() != null && getPlayer().isEngineInitialized());
                     if (getPlayer() == null || !getPlayer().isEngineInitialized()) {
                         mPendingFormatInfo = formatInfo;
                     } else {
@@ -337,6 +340,8 @@ public class VideoLoaderController extends BasePlayerController {
 
         String bgImageUrl = null;
 
+        Log.d(TAG, "Format info handed to player after %d ms", mFormatInfoRequestStartedAt > 0 ? System.currentTimeMillis() - mFormatInfoRequestStartedAt : -1);
+        mFormatInfoRequestStartedAt = 0;
         getVideo().sync(formatInfo);
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
@@ -454,6 +459,7 @@ public class VideoLoaderController extends BasePlayerController {
         RxHelper.disposeActions(mFormatInfoAction);
         mFormatInfoAction = null;
         mFormatInfoVideoId = null;
+        mFormatInfoRequestStartedAt = 0;
         mPendingFormatInfo = null;
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync);
     }
