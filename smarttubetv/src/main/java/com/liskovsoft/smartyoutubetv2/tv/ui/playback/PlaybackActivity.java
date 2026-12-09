@@ -222,7 +222,7 @@ public class PlaybackActivity extends LeanbackActivity {
             enterPipMode(); // NOTE: without this call app will hangs when pressing on PIP button
         }
 
-        if (doNotDestroy() && !skipPip()) {
+        if (mPlaybackFragment != null && doNotDestroy() && !skipPip()) {
             mPlaybackFragment.blockEngine(true);
             // Ensure to opening this activity when the user is returning to the app
             getViewManager().blockTop(this);
@@ -233,7 +233,9 @@ public class PlaybackActivity extends LeanbackActivity {
                 getViewManager().startParentView(this);
 
                 // Player with TextureView keeps running in background because onStop() fired with huge delay (~5sec).
-                mPlaybackFragment.maybeReleasePlayer();
+                if (mPlaybackFragment != null) {
+                    mPlaybackFragment.maybeReleasePlayer();
+                }
             } else {
                 super.finish();
             }
@@ -303,7 +305,9 @@ public class PlaybackActivity extends LeanbackActivity {
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode);
 
-        mPlaybackFragment.onPIPChanged(isInPictureInPictureMode);
+        if (mPlaybackFragment != null) {
+            mPlaybackFragment.onPIPChanged(isInPictureInPictureMode);
+        }
     }
 
     /**
