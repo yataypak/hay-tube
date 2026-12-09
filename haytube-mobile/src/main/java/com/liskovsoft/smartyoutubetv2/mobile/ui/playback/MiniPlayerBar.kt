@@ -123,13 +123,11 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                         }
                     }
                     IconButton(onClick = {
-                        val presenter = PlaybackPresenter.instance(context)
-                        val view = presenter.view ?: return@IconButton
-                        val shouldPlay = !view.isPlaying
-                        if (shouldPlay) presenter.onPlayClicked() else presenter.onPauseClicked()
-                        // Presenter çağrısından sonra isPlaying anlık olarak güncellenmeyebilir;
-                        // hedef durumu doğrudan ata, böylece düğme ters yönde çalışmaz.
-                        view.playWhenReady = shouldPlay
+                        // The foreground presenter view may be detached while playback is
+                        // intentionally kept alive in the background. Control the retained player.
+                        val player = PlaybackPresenter.instance(context).player ?: return@IconButton
+                        val shouldPlay = !player.isPlaying
+                        player.playWhenReady = shouldPlay
                         mini = state.copy(playing = shouldPlay)
                     }) {
                         Icon(
@@ -138,7 +136,9 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                         )
                     }
                     IconButton(onClick = {
-                        PlaybackPresenter.instance(context).forceFinish()
+                        // forceFinish() targets BasePresenter.view, which is null in background mode.
+                        // Finish the retained playback view instead so the close button really stops it.
+                        PlaybackPresenter.instance(context).player?.finishReally()
                         mini = null
                     }) {
                         Icon(Icons.Default.Close, stringResource(R.string.mobile_close_player))
